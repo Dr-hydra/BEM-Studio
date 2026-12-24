@@ -1,0 +1,744 @@
+.bs-chat {
+  position: relative;
+  isolation: isolate;
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  container-type: inline-size;
+  background: var(--panel);
+  --chat-padding: clamp(16px, 4.5cqw, 65px);
+  --chat-width: 795px;
+}
+.bs-chat.fresh {
+  overflow: auto;
+  padding: 36px 0 60px;
+}
+.bs-chat .bs-contours {
+  opacity: 0.036;
+}
+.bs-new-intro,
+.bs-compose-dock,
+.bs-history-inner {
+  width: min(var(--chat-width), 100% - (var(--chat-padding) * 2));
+  margin-inline: auto;
+}
+.bs-new-intro {
+  margin-top: auto;
+  padding-bottom: 26px;
+}
+.bs-new-label {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin-bottom: 12px;
+  --mark-cut: var(--panel);
+}
+.bs-new-label .bs-label {
+  font-size: 11px;
+  letter-spacing: 0.13em;
+}
+.bs-new-intro h1 {
+  font-size: clamp(24px, 4.55cqw, 36px);
+  font-weight: 700;
+  line-height: 1.35;
+}
+.bs-new-intro .bs-link {
+  max-width: 100%;
+  margin-top: 5px;
+}
+.bs-chat.fresh .bs-compose-dock {
+  margin-bottom: auto;
+}
+.bs-compose-dock {
+  position: relative;
+  padding: 0 0 10px;
+}
+.bs-compose {
+  position: relative;
+  background: var(--panel);
+  border: 1px solid color-mix(in srgb, var(--dim) 62%, var(--panel));
+  padding: 15px 12px 11px;
+  transition: border-color 160ms ease;
+}
+.bs-compose:focus-within {
+  border-color: var(--ink);
+  box-shadow: inset 0 1px var(--ink);
+}
+.bs-compose textarea {
+  border: 0;
+  min-height: 55px;
+  width: 100%;
+  margin: 0 0 7px;
+  padding: 0 5px;
+  font-size: 15px;
+  line-height: 1.72;
+  max-height: clamp(80px, 22vh, 245px);
+  resize: none;
+  display: block;
+  overflow: auto;
+}
+.fresh .bs-compose textarea {
+  min-height: 76px;
+}
+.bs-compose textarea:focus-visible {
+  outline: none;
+}
+.bs-compose-tools,
+.bs-compose-footer,
+.bs-attachments,
+.bs-attachment,
+.bs-starters,
+.bs-starter,
+.bs-usage-trigger {
+  display: flex;
+  align-items: center;
+}
+.bs-compose-tools {
+  gap: 3px;
+}
+.bs-compose-tools > .bs-icon,
+.bs-compose-tools .bs-persistent {
+  color: var(--ink);
+}
+.bs-compose-tools .bs-slash {
+  font: 530 19px var(--display);
+}
+.bs-compose .bs-icon.bs-send,
+.bs-compose .bs-icon.bs-stop {
+  width: 34px;
+  height: 34px;
+  color: var(--panel);
+  background: var(--ink);
+  --cut: 7px;
+}
+.bs-compose .bs-icon.bs-send svg,
+.bs-compose .bs-icon.bs-stop svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2;
+}
+.bs-compose .bs-icon.bs-send:disabled {
+  background: var(--chip);
+  color: var(--dim);
+  opacity: 1;
+}
+.bs-compose .bs-icon.bs-send:hover:not(:disabled),
+.bs-compose .bs-icon.bs-stop:hover:not(:disabled),
+.bs-compose-tools .bs-persistent.active {
+  background: var(--accent);
+  color: var(--dark);
+}
+.bs-compose .bs-icon.bs-stop svg {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+}
+.bs-grow {
+  flex: 1;
+}
+.bs-separator {
+  height: 14px;
+  border-left: 1px solid var(--line);
+  margin-inline: 5px;
+}
+.bs-compose-mode select,
+.bs-effort select {
+  width: auto;
+  border: 0;
+  padding: 6px 23px 6px 7px;
+  background: transparent;
+}
+.bs-compose-mode select:hover,
+.bs-effort select:hover {
+  background: var(--chip);
+}
+.bs-compose-mode svg,
+.bs-effort svg {
+  right: 5px;
+}
+.bs-compose-mode select {
+  font-weight: 600;
+}
+.bs-compose-footer {
+  position: relative;
+  gap: 4px;
+  padding: 6px 0 1px;
+  color: var(--dim);
+}
+.bs-compose-footer .bs-effort select,
+.bs-compose-footer .bs-link {
+  font-size: 12px;
+}
+.bs-compose-footer .bs-popup:has(.bs-model-button) {
+  max-width: 45%;
+  min-width: 0;
+  flex-shrink: 1;
+}
+.bs-compose-footer .bs-popup-body .bs-label {
+  padding: 7px 10px;
+  letter-spacing: 0.1em;
+}
+.bs-compose-footer .bs-model-button {
+  width: 100%;
+  justify-content: flex-start;
+  padding-block: 7px;
+  max-width: 270px;
+}
+.bs-compose-footer .bs-model-menu {
+  max-width: min(360px, 75cqw);
+}
+.bs-compose-footer .bs-popup:has(.bs-access-button) {
+  position: static;
+}
+.bs-access-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ink);
+  clip-path: var(--edge);
+}
+.bs-access-button:not(:disabled):hover,
+.bs-access-button[aria-expanded="true"] {
+  background: var(--chip);
+}
+.bs-access-button:disabled {
+  opacity: 1;
+  color: var(--dim);
+}
+.bs-compose-footer .bs-access-button.full {
+  color: var(--dark);
+  background: var(--accent);
+}
+.bs-compose-footer .bs-access-menu {
+  width: min(338px, 100%);
+  max-width: 100%;
+  max-height: min(48vh, 340px);
+}
+.bs-access-menu .bs-menu-option {
+  align-items: flex-start;
+  padding: 9px 10px;
+  gap: 9px;
+}
+.bs-access-menu .bs-menu-option svg {
+  margin-top: 2px;
+}
+.bs-access-menu .bs-menu-option small {
+  display: block;
+  line-height: 1.55;
+  margin-top: 3px;
+  font-weight: 400;
+}
+.bs-access-menu .bs-menu-option:hover small {
+  color: inherit;
+}
+.bs-usage-trigger {
+  gap: 5px;
+  font-family: var(--display);
+  font-weight: 580;
+}
+.bs-app .bs-usage-pop {
+  padding: 15px;
+  min-width: 215px;
+}
+.bs-usage-pop dd {
+  font-family: var(--display);
+}
+.bs-app .bs-continuous {
+  width: min(252px, 76cqw);
+  padding: 14px 16px 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  animation: none;
+}
+.bs-continuous .bs-section-top {
+  justify-content: space-between;
+}
+.bs-continuous small {
+  display: block;
+  margin-block: 7px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.bs-starters {
+  margin-top: 16px;
+  gap: 9px;
+  flex-wrap: wrap;
+  min-height: 33px;
+}
+.bs-starter {
+  padding: 9px 15px;
+  gap: 7px;
+  background: var(--paper);
+  font-size: 12.5px;
+  --cut: 6px;
+  clip-path: var(--edge);
+  color: var(--dim);
+}
+.bs-starter:hover {
+  color: var(--dark);
+  background: var(--accent);
+}
+.bs-model-hint {
+  background: var(--paper);
+  color: var(--ink);
+  width: 100%;
+  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  border-left: 4px solid var(--accent);
+  font-size: 13px;
+  margin-bottom: 9px;
+}
+.bs-model-hint:hover {
+  background: var(--chip);
+}
+.bs-attachments {
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+  max-height: 110px;
+  overflow: auto;
+}
+.bs-attachment {
+  gap: 7px;
+  background: var(--paper);
+  font-size: 12px;
+  padding: 5px 9px;
+  max-width: 230px;
+  min-width: 0;
+}
+.bs-attachment span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.bs-attachment .bs-icon {
+  width: 18px;
+  height: 19px;
+}
+.bs-attachment .bs-icon svg {
+  width: 14px;
+}
+.bs-attachment:is(button):hover,
+.bs-attachment:has(button:hover) {
+  background: var(--chip);
+}
+.bs-suggestions {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: -1px;
+  right: -1px;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--ink);
+  max-height: min(32vh, 250px);
+  padding: 5px;
+  overflow: auto;
+  z-index: 8;
+}
+.bs-suggestions button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding-inline: 10px;
+  text-align: left;
+  font-size: 13px;
+}
+.bs-suggestions button strong {
+  font-weight: 550;
+  max-width: 65%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bs-suggestions button small {
+  flex: 1;
+}
+.bs-suggestions [aria-selected="true"] {
+  background: var(--accent);
+  color: var(--dark);
+}
+.bs-suggestions [aria-selected="true"] small {
+  color: var(--dark);
+}
+.bs-suggestions button:hover:not([aria-selected="true"]) {
+  background: var(--paper);
+}
+.bs-approval {
+  max-height: 42vh;
+  overflow: auto;
+  padding: 16px 19px 15px;
+  background: var(--paper);
+  border-top: 3px solid var(--ink);
+  margin-bottom: 9px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.bs-approval .bs-section-top {
+  justify-content: space-between;
+}
+.bs-approval .bs-label {
+  color: var(--dark);
+  background: var(--accent);
+  padding: 2px 6px;
+}
+.bs-approval h3 {
+  font-size: 15px;
+  margin-block: 9px;
+}
+.bs-approval pre,
+.bs-log pre {
+  font: 12px/1.65 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.bs-approval fieldset {
+  border: 0;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.bs-approval legend {
+  font-weight: 700;
+  padding: 0;
+}
+.bs-approval p {
+  margin: 4px 0;
+}
+.bs-answer {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  padding: 9px;
+  background: var(--panel);
+  width: 100%;
+  margin: 6px 0;
+  border-left: 3px solid transparent;
+}
+.bs-answer[aria-pressed="true"],
+.bs-answer:hover {
+  border-left-color: var(--ink);
+  background: var(--chip);
+}
+.bs-approval .bs-actions {
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+.bs-history-container {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+.bs-history {
+  overflow: auto;
+  overscroll-behavior: contain;
+  height: 100%;
+}
+.bs-history-inner {
+  padding: 28px 0;
+}
+.bs-history-inner > .bs-busy {
+  margin-top: 18px;
+}
+.bs-app .bs-scroll-end {
+  position: absolute;
+  right: 20px;
+  bottom: 13px;
+  background: var(--ink);
+  color: var(--panel);
+}
+.bs-message {
+  position: relative;
+  margin-bottom: 25px;
+  user-select: text;
+  overflow-wrap: anywhere;
+}
+.bs-message + .bs-message {
+  margin-top: 18px;
+}
+.bs-message.user {
+  width: fit-content;
+  max-width: 87%;
+  margin-left: auto;
+  padding: 13px 17px;
+  background: var(--paper);
+}
+.bs-user-text {
+  white-space: pre-wrap;
+  line-height: 1.8;
+  font-size: 14px;
+}
+.bs-message .bs-attachments {
+  padding: 8px 0 0;
+}
+.bs-message .bs-attachment {
+  background: var(--chip);
+}
+.bs-speaker {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink);
+  font: 770 11px var(--display);
+  font-stretch: 125%;
+  letter-spacing: 0.08em;
+  margin-bottom: 10px;
+  --mark-cut: var(--panel);
+}
+.bs-message .bs-copy {
+  position: absolute;
+  top: -6px;
+  right: 0;
+  opacity: 0;
+}
+.bs-message.user .bs-copy {
+  right: calc(100% + 5px);
+  top: 6px;
+}
+.bs-message:hover .bs-copy,
+.bs-message .bs-copy:focus-visible {
+  opacity: 1;
+}
+.bs-log {
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+.bs-log > button {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  gap: 9px;
+  color: var(--dim);
+  text-align: left;
+  padding: 5px 0;
+}
+.bs-log > button:hover {
+  color: var(--ink);
+}
+.bs-log > button svg:last-child {
+  transition: transform 140ms var(--mech);
+}
+.bs-log.open > button svg:last-child {
+  transform: rotate(90deg);
+}
+.bs-log-body {
+  max-height: 40vh;
+  overflow: auto;
+  background: var(--paper);
+  padding: 12px 14px;
+  margin: 3px 0 13px;
+  font-size: 13px;
+  user-select: text;
+}
+.bs-log-body .bs-md {
+  font-size: 13px;
+}
+.bs-progress,
+.bs-feedback,
+.bs-plan h4 {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  color: var(--dim);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.bs-progress {
+  margin: 10px 0;
+}
+.bs-progress > svg,
+.bs-feedback > svg {
+  align-self: flex-start;
+  margin-top: 2px;
+}
+.bs-feedback {
+  border-left: 4px solid var(--surface-shade);
+  background: var(--paper);
+  padding: 10px 13px;
+  margin: 10px 0;
+}
+.bs-feedback p {
+  white-space: pre-wrap;
+}
+.bs-feedback.error {
+  border-left-color: var(--accent);
+  color: var(--ink);
+}
+.bs-plan {
+  margin: 14px 0 18px;
+  padding: 13px 18px;
+  border-left: 2px solid var(--ink);
+  background: var(--paper);
+  user-select: text;
+}
+.bs-plan .bs-md {
+  font-size: 13px;
+}
+.bs-plan h4 {
+  margin-bottom: 7px;
+  color: var(--ink);
+  align-items: center;
+}
+.bs-history-inner :is(.bs-progress, .bs-log, .bs-feedback) + .bs-message {
+  margin-top: 24px;
+}
+.bs-md {
+  font-size: 14.5px;
+  line-height: 1.85;
+  user-select: text;
+  overflow-wrap: anywhere;
+}
+.bs-md p + p,
+.bs-md p + ul,
+.bs-md p + ol,
+.bs-md ul + p,
+.bs-md ol + p {
+  margin-top: 0.72em;
+}
+.bs-md h1,
+.bs-md h2,
+.bs-md h3,
+.bs-md h4,
+.bs-md h5 {
+  font-size: 1.13em;
+  margin: 1.35em 0 0.45em;
+  line-height: 1.55;
+}
+.bs-md h1 {
+  font-size: 1.45em;
+}
+.bs-md h2 {
+  font-size: 1.28em;
+}
+.bs-md > :first-child {
+  margin-top: 0;
+}
+.bs-md hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 1.3em 0;
+}
+.bs-md :is(ul, ol) {
+  padding-left: 1.5em;
+}
+.bs-md li {
+  margin: 0.28em 0;
+}
+.bs-md li input {
+  width: 1em;
+  height: 1em;
+  margin-right: 0.5em;
+}
+.bs-md pre {
+  background: var(--paper);
+  padding: 15px 16px;
+  overflow: auto;
+  margin: 12px 0;
+  max-height: 48vh;
+}
+.bs-md code {
+  font: 0.91em/1.62 var(--mono);
+}
+.bs-md :not(pre) > code {
+  border: 1px solid var(--line);
+  padding: 1px 4px;
+  background: var(--paper);
+}
+.bs-md blockquote {
+  color: var(--dim);
+  margin: 1em 0;
+  padding-left: 1.25em;
+  border-left: 3px solid var(--line);
+}
+.bs-md table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.93em;
+}
+.bs-table-scroll {
+  overflow: auto;
+  margin: 12px 0;
+}
+.bs-md th,
+.bs-md td {
+  padding: 0.55em 0.8em;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  min-width: 5em;
+}
+.bs-md th {
+  background: var(--paper);
+}
+.bs-md-link {
+  display: inline;
+  text-align: left;
+  color: var(--ink);
+  font-weight: 560;
+  box-shadow: inset 0 -1px var(--ink);
+  overflow-wrap: anywhere;
+}
+.bs-md-link:hover {
+  color: var(--dark);
+  background: var(--accent);
+}
+@container (max-width:530px) {
+  .bs-compose {
+    padding: 11px 8px;
+  }
+  .bs-compose-tools {
+    gap: 0;
+  }
+  .bs-compose-tools .bs-separator {
+    margin-inline: 3px;
+  }
+  .bs-compose-tools > .bs-icon {
+    width: 27px;
+  }
+  .bs-compose-footer {
+    gap: 2px;
+  }
+  .bs-compose-footer .bs-popup:has(.bs-model-button) {
+    max-width: 32%;
+  }
+  .bs-compose-footer .bs-effort {
+    flex-shrink: 0;
+  }
+  .bs-compose-footer .bs-separator {
+    margin-inline: 1px;
+  }
+  .bs-compose-footer .bs-access-button {
+    gap: 3px;
+    padding-inline: 5px;
+  }
+  .bs-compose-footer .bs-usage-trigger {
+    gap: 4px;
+  }
+  .bs-compose .bs-continuous {
+    left: auto;
+    right: -45px;
+    transform: none;
+    width: 219px;
+  }
+  .bs-approval {
+    max-height: 38vh;
+  }
+  .bs-history-inner {
+    padding-top: 18px;
+  }
+  .bs-attachments {
+    max-height: 78px;
+  }
+}

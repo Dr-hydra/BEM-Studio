@@ -1,0 +1,37 @@
+{
+  "name": "bem-studio",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "desktop": "tauri dev",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2",
+    "react": "^19",
+    "react-dom": "^19",
+    "lucide-react": "^0.560.0",
+    "react-markdown": "^10",
+    "remark-gfm": "^4",
+    "three": "^0.181.2"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/node": "^24",
+    "@types/three": "^0.181",
+    "@vitejs/plugin-react": "^5",
+    "typescript": "^5.9",
+    "vitest": "^4",
+    "vite": "^7",
+    "prettier": "^3"
+  }
+}

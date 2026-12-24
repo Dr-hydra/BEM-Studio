@@ -1,0 +1,23 @@
+{
+  "upstream": "https://github.com/EL4CTEO/blender-skills",
+  "revision": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b",
+  "skills": {
+    "bem-creator": "制作、转换、诊断、修复和校验 BEM 包",
+    "bem-catalog": "从本机 VFS 定位原生资源及依赖，交接 AnimeStudio",
+    "blender-core": "检查场景与 Blender 环境，调度建模脚本",
+    "blender-scene-setup": "设置单位、坐标、对象集合与场景结构",
+    "blender-hardsurface-modeling": "硬表面建模、武器和道具制作",
+    "blender-sculpting": "雕刻与形体调整",
+    "blender-retopology-uv": "拓扑重建、UV 展开与检查",
+    "blender-character-rigging": "角色骨架、蒙皮、权重和关节检查",
+    "blender-clothing": "服装适配、权重转移与穿模检查",
+    "blender-facial-shapekeys": "表情和面部形态键",
+    "blender-animation": "动作编辑与重定向",
+    "blender-pbr-materials": "PBR 材质与贴图配置",
+    "blender-texture-baking": "烘焙纹理与法线贴图",
+    "blender-stylized-npr": "卡通和风格化渲染",
+    "blender-game-optimization": "游戏模型性能分析和针对性优化",
+    "blender-export-pipelines": "模型交换格式与批量导出",
+    "blender-asset-qa": "检查几何、权重、贴图并生成多视角预览"
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "name": "BEM Studio 推荐",
+  "items": [
+    {
+      "name": "blender-hair-grooming",
+      "kind": "skill",
+      "description": "整理头发和毛发曲线，制作游戏发片与贴图图集。",
+      "repo": "EL4CTEO/blender-skills",
+      "revision": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b",
+      "version": "2.1.2",
+      "license": "MIT",
+      "path": "skills/blender-hair-grooming",
+      "files": ["SKILL.md", "agents/openai.yaml", "scripts/_bpyx.py", "scripts/groom.py"],
+      "dependencies": ["Blender", "blender-core"]
+    },
+    {
+      "name": "blender-camera-framing",
+      "kind": "skill",
+      "description": "检查预览构图和动画裁切，调整相机焦距、角度和安全区。",
+      "repo": "EL4CTEO/blender-skills",
+      "revision": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b",
+      "version": "2.1.2",
+      "license": "MIT",
+      "path": "skills/blender-camera-framing",
+      "files": ["SKILL.md", "agents/openai.yaml", "scripts/_bpyx.py", "scripts/camera_frame.py"],
+      "dependencies": ["Blender", "blender-core"]
+    },
+    {
+      "name": "blender-lighting-lookdev",
+      "kind": "skill",
+      "description": "搭建棚拍灯光和转台，比较不同材质在相同光照下的效果。",
+      "repo": "EL4CTEO/blender-skills",
+      "revision": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b",
+      "version": "2.1.2",
+      "license": "MIT",
+      "path": "skills/blender-lighting-lookdev",
+      "files": ["SKILL.md", "agents/openai.yaml", "scripts/_bpyx.py", "scripts/turntable.py"],
+      "dependencies": ["Blender", "blender-core"]
+    },
+    {
+      "name": "blender-geometry-nodes",
+      "kind": "skill",
+      "description": "为 Blender 构建几何节点，处理程序化建模和重复结构。",
+      "repo": "EL4CTEO/blender-skills",
+      "revision": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b",
+      "version": "2.1.2",
+      "license": "MIT",
+      "path": "skills/blender-geometry-nodes",
+      "files": ["SKILL.md", "agents/openai.yaml", "references/recipes.md", "scripts/_bpyx.py", "scripts/gn_builder.py"],
+      "dependencies": ["Blender", "blender-core"]
+    },
+    {
+      "name": "blender-rendering",
+      "kind": "skill",
+      "description": "管理渲染设置、输出路径和多镜头批量渲染。",
+      "repo": "EL4CTEO/blender-skills",
+      "revision": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b",
+      "version": "2.1.2",
+      "license": "MIT",
+      "path": "skills/blender-rendering",
+      "files": ["SKILL.md", "agents/openai.yaml", "scripts/_bpyx.py", "scripts/render_batch.py"],
+      "dependencies": ["Blender", "blender-core"]
+    },
+    {
+      "name": "cc-blender-skill",
+      "kind": "plugin",
+      "description": "按参考图重建模型，辅助多视图对齐、轮廓检查与图集 UV 匹配。此套件含多个关联 Skill，请查阅上游安装说明。",
+      "version": "1.4.0",
+      "license": "MIT",
+      "repo": "RobLe3/cc-blender-skill",
+      "dependencies": ["Blender MCP", "Python", "Pillow", "OpenCV", "NumPy"]
+    },
+    {
+      "name": "ComfyUI MCP",
+      "kind": "mcp",
+      "description": "通过 MCP 调用 ComfyUI 工作流，制作参考图与纹理。安装前请核对工作流所需模型和外部服务。",
+      "repo": "Comfy-Org/comfy-mcp",
+      "license": "AGPL-3.0-or-later 或单独商业授权",
+      "dependencies": ["ComfyUI"]
+    },
+    {
+      "name": "Substance Painter MCP",
+      "kind": "mcp",
+      "description": "连接本机 Substance 3D Painter，检查材质图层，辅助烘焙与导出贴图。",
+      "repo": "elliezu/SubstancePainterMCP",
+      "license": "MIT",
+      "dependencies": ["Adobe Substance 3D Painter"]
+    }
+  ]
+}

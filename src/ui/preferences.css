@@ -1,0 +1,539 @@
+.bs-preferences {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+.bs-settings-nav {
+  flex: 0 0 var(--sidebar);
+  width: var(--sidebar);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 34px 15px 18px;
+  border-right: 1px solid var(--line);
+  overflow: auto;
+}
+.bs-settings-brand {
+  padding: 0 14px 22px;
+}
+.bs-settings-brand h2 {
+  font-size: 23px;
+}
+.bs-settings-nav > button {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 12px;
+  min-height: 42px;
+  padding: 9px 15px;
+  font-size: 14px;
+  margin-bottom: 3px;
+  clip-path: var(--edge);
+}
+.bs-settings-nav > button[aria-current] {
+  background: var(--accent);
+  color: var(--dark);
+  font-weight: 650;
+}
+.bs-settings-nav > button:hover:not([aria-current]) {
+  background: var(--chip);
+}
+.bs-settings-nav > .bs-return {
+  margin-top: auto;
+  font-size: 13px;
+}
+.bs-settings-main {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  background-color: var(--panel);
+  padding: clamp(32px, 5vh, 62px) 5.2% 75px;
+}
+.bs-settings-page {
+  margin: auto;
+  max-width: 870px;
+  animation: bs-reveal 150ms var(--snap);
+}
+.bs-settings-heading {
+  padding-bottom: 30px;
+}
+.bs-settings-heading h1 {
+  margin-top: 6px;
+  font-size: 29px;
+  line-height: 1.36;
+}
+.bs-settings-heading .bs-label {
+  font-size: 11px;
+}
+.bs-settings-group {
+  margin-bottom: 35px;
+}
+.bs-settings-group > .bs-section-top {
+  justify-content: space-between;
+  border-bottom: 1.5px solid var(--ink);
+  padding-bottom: 11px;
+  min-height: 39px;
+}
+.bs-settings-group > .bs-section-top h3 {
+  flex: none;
+}
+.bs-line,
+.bs-plain-line,
+.bs-form-foot,
+.bs-tool-summary,
+.bs-provider,
+.bs-provider-body .bs-section-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  justify-content: space-between;
+}
+.bs-line,
+.bs-tool {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.bs-line strong,
+.bs-plain-line strong,
+.bs-tool strong,
+.bs-provider strong {
+  font-weight: 600;
+}
+.bs-line > div:first-child,
+.bs-tool-summary > div:first-child,
+.bs-provider > div:first-of-type {
+  min-width: 0;
+  flex: 1;
+}
+.bs-line p,
+.bs-tool p,
+.bs-provider p,
+.bs-footnote,
+.bs-plain-text {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--dim);
+  overflow-wrap: anywhere;
+  line-height: 1.74;
+}
+.bs-footnote {
+  margin-block: 13px;
+  font-size: 12.5px;
+}
+.bs-line > .bs-select {
+  max-width: 45%;
+  min-width: 115px;
+}
+.bs-plain-line {
+  margin-block: 14px;
+}
+.bs-form-foot {
+  padding-block: 10px;
+}
+.bs-save-row {
+  justify-content: flex-end;
+  margin-top: 13px;
+}
+.bs-save-row button {
+  width: fit-content;
+}
+.bs-code-input {
+  display: block;
+  padding: 13px;
+  min-height: 165px;
+  height: 28vh;
+  font-size: 14px;
+  line-height: 1.85;
+  background: var(--paper);
+}
+.bs-short-input {
+  height: 17vh;
+  min-height: 120px;
+}
+.bs-settings-page .bs-memory-summary {
+  background: var(--paper);
+  padding: 16px;
+  max-height: 28vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 13px/1.72 var(--body);
+  user-select: text;
+  color: var(--dim);
+}
+.bs-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.bs-tabs > button {
+  display: flex;
+  align-items: center;
+  min-height: 43px;
+  padding-inline: 6px;
+  gap: 7px;
+  color: var(--dim);
+  font-size: 13px;
+}
+.bs-tabs > button:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+.bs-tabs > button[aria-pressed="true"] {
+  box-shadow: inset 0 -2px var(--ink);
+  color: var(--ink);
+  font-weight: 650;
+}
+.bs-tabs > button span,
+.bs-index,
+.bs-type {
+  font: 600 11px var(--display);
+  font-stretch: 120%;
+  letter-spacing: 0.03em;
+}
+.bs-tabs > button span {
+  background: var(--chip);
+  color: var(--ink);
+  padding: 0 6px;
+}
+.bs-tabs > button[aria-pressed="true"] span {
+  background: var(--accent);
+  color: var(--dark);
+}
+.bs-tool .bs-actions {
+  gap: 12px;
+}
+.bs-tool .bs-real-path {
+  font-size: 12px;
+  user-select: text;
+  overflow-wrap: anywhere;
+}
+.bs-tool-title,
+.bs-tool-extra {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bs-tool-extra {
+  margin-top: 9px;
+  flex-wrap: wrap;
+}
+.bs-tool-extra .bs-select {
+  max-width: 100%;
+  flex-basis: 100%;
+}
+.bs-tool .bs-line {
+  border: 0;
+  margin-top: 5px;
+  padding-bottom: 0;
+}
+.bs-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 6px;
+  background: var(--ink);
+  color: var(--panel);
+}
+.bs-tag.idle {
+  border: 1px dashed var(--dim);
+  background: transparent;
+  color: var(--dim);
+}
+.bs-provider {
+  border-bottom: 1px solid var(--line);
+  padding: 18px 2px;
+}
+.bs-provider .bs-tag {
+  background: var(--accent);
+  color: var(--dark);
+}
+.bs-provider .bs-actions {
+  gap: 11px;
+}
+.bs-provider .bs-btn .bs-busy,
+.bs-provider .bs-btn:hover .bs-busy {
+  color: inherit;
+}
+.bs-setting-empty {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 26px 2px;
+  color: var(--dim);
+  font-size: 13px;
+}
+.bs-modal .bs-provider-body {
+  padding-top: 16px;
+  padding-bottom: 15px;
+}
+.bs-provider-body label,
+.bs-numeric-settings label,
+.bs-form-field {
+  display: block;
+  color: var(--dim);
+  font-size: 13px;
+  min-width: 0;
+  line-height: 1.5;
+}
+.bs-provider-body label input,
+.bs-numeric-settings input,
+.bs-form-field textarea,
+.bs-provider-body textarea {
+  margin-top: 6px;
+  color: var(--ink);
+  font-size: 14px;
+}
+.bs-provider-body input {
+  padding: 8px 10px;
+  line-height: 1.55;
+}
+.bs-provider-body label input::placeholder,
+.bs-provider-body textarea::placeholder {
+  font-size: 12px;
+}
+.bs-provider-body .bs-section-top {
+  margin-top: 8px;
+}
+.bs-provider-body textarea,
+.bs-form-field textarea {
+  display: block;
+  resize: vertical;
+  font: 13px/1.65 var(--mono);
+}
+.bs-provider-body .bs-password {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+.bs-provider-body .bs-password input {
+  padding-right: 40px;
+}
+.bs-password .bs-icon {
+  position: absolute;
+  right: 7px;
+  bottom: 5px;
+}
+.bs-provider-grid,
+.bs-numeric-settings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 15px;
+  margin-bottom: 12px;
+}
+.bs-numeric-settings {
+  grid-template-columns: 1fr 1fr;
+  margin-top: 14px;
+}
+.bs-provider-choices {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  max-height: 104px;
+  overflow: auto;
+}
+.bs-pick {
+  padding: 4px 9px;
+  background: var(--paper);
+  clip-path: var(--edge);
+  font: 550 12px var(--display);
+  overflow-wrap: anywhere;
+}
+.bs-pick[aria-pressed="true"] {
+  color: var(--dark);
+  background: var(--accent);
+}
+.bs-provider-extra {
+  border-block: 1px solid var(--line);
+  margin-block: 12px;
+}
+.bs-provider-extra summary {
+  cursor: pointer;
+  padding: 10px 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.bs-inline-note {
+  margin-top: 7px;
+  background: var(--paper);
+  border-left: 4px solid var(--accent);
+  padding: 7px 10px;
+  font-size: 13px;
+}
+.bs-library-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 24px;
+}
+.bs-library-tools .bs-search {
+  min-width: 0;
+  flex: 1;
+  max-width: 475px;
+}
+.bs-library-tools .bs-search input {
+  height: 37px;
+}
+.bs-library-tools input[type="search"]::-webkit-search-cancel-button {
+  display: none;
+}
+.bs-library-list {
+  padding-top: 3px;
+}
+.bs-extension {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding: 14px 2px;
+}
+.bs-extension .bs-index {
+  align-self: flex-start;
+  padding-top: 3px;
+  color: var(--dim);
+}
+.bs-extension-main {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.bs-extension-main:hover b {
+  text-decoration: underline;
+}
+.bs-extension-main p {
+  margin: 5px 0 6px;
+  line-height: 1.65;
+  font-size: 13px;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.bs-extension-main small {
+  font-size: 12px;
+}
+.bs-extension-info {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.bs-extension-info b {
+  font: 680 15px/1.4 var(--display);
+  font-stretch: 107%;
+}
+.bs-extension-info .bs-type {
+  flex: none;
+}
+.bs-extension .bs-actions {
+  flex: none;
+}
+.bs-type {
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  background: var(--chip);
+  padding: 3px 6px;
+}
+.bs-modal .bs-line:first-child {
+  padding-top: 0;
+}
+.bs-about {
+  display: flex;
+  gap: 17px;
+  align-items: center;
+  padding-block: 4px 25px;
+  border-bottom: 1.5px solid var(--ink);
+  --mark-cut: var(--panel);
+}
+.bs-about strong {
+  font: 820 24px var(--display);
+  font-stretch: 125%;
+  letter-spacing: 0.02em;
+}
+.bs-about p {
+  font: 500 13px var(--display);
+  font-stretch: 112%;
+  color: var(--dim);
+}
+.bs-license {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-block: 16px;
+  padding: 17px;
+  background: var(--paper);
+  font: 13px/1.7 var(--mono);
+  user-select: text;
+}
+.bs-line .bs-btn .bs-busy {
+  color: inherit;
+}
+.bs-setting-action,
+.bs-setting-source {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  margin: 8px 0;
+}
+.bs-setting-source span {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.bs-store-fold {
+  background: var(--paper);
+  padding: 12px 16px;
+  margin-top: 15px;
+}
+.bs-store-fold .bs-footnote {
+  margin: 4px 0;
+}
+.bs-store-fold .bs-plain-line {
+  margin: 0;
+}
+.bs-store-fold input {
+  flex: 1;
+  font-size: 13px;
+  padding: 7px 10px;
+  min-height: 36px;
+}
+.bs-store-fold .bs-link {
+  font-size: 12px;
+}
+.bs-install-info {
+  padding: 0 0 8px 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.bs-install-info > span {
+  color: var(--dim);
+  font-size: 12px;
+}
+.bs-install-info p {
+  margin-top: 6px;
+  max-height: 160px;
+  overflow: auto;
+}
+.bs-form-field,
+.bs-modal .bs-plain-text {
+  margin-top: 16px;
+}
+@media (max-width: 1050px) {
+  .bs-settings-main {
+    padding-inline: 4%;
+  }
+  .bs-settings-group .bs-tabs {
+    gap: 6px;
+  }
+  .bs-tool .bs-actions,
+  .bs-provider .bs-actions {
+    gap: 7px;
+  }
+}

@@ -1,0 +1,342 @@
+.bp-root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 350px;
+  min-width: 0;
+  color: var(--ink, #171816);
+  background: var(--panel, #fff);
+  font-size: 13px;
+  isolation: isolate;
+}
+.bp-root :is(button, select, input) {
+  font: inherit;
+  color: inherit;
+}
+.bp-root button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  border: none;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  transition: background-color 0.14s;
+}
+.bp-root button:hover {
+  background: var(--chip, #e9eae5);
+}
+.bp-root button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+.bp-root button:disabled {
+  cursor: default;
+  opacity: 0.38;
+}
+.bp-root .bp-hud,
+.bp-root .bp-tabs {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: 44px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--line, #dadbd5);
+}
+.bp-root .bp-hud {
+  justify-content: space-between;
+}
+.bp-switch,
+.bp-icons,
+.bp-views {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.bp-switch button {
+  min-width: 41px;
+  height: 26px;
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--dim, #5e605a);
+}
+.bp-switch button[aria-pressed="true"],
+.bp-fault button {
+  background: var(--accent, #fffa00);
+  color: #13140f;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%);
+}
+.bp-icons button,
+.bp-views button {
+  width: 28px;
+  height: 28px;
+}
+.bp-root .bp-view {
+  position: relative;
+  min-height: 145px;
+  flex: 1;
+  background: radial-gradient(ellipse at 50% 41%, #fafaf9, #e6e7e4);
+  overflow: hidden;
+  border-bottom: 1px solid var(--line, #dadbd5);
+}
+.bp-view canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+.bp-view canvas:active {
+  cursor: grabbing;
+}
+.bp-caption,
+.bp-views {
+  position: absolute;
+  bottom: 9px;
+  border: 1px solid #14161121;
+  color: var(--dim, #5e605a);
+  background: #ffffffc9;
+}
+.bp-caption {
+  right: 10px;
+  font: 600 10px/23px var(--mono, monospace);
+  letter-spacing: 0.07em;
+  padding: 0 7px;
+  pointer-events: none;
+}
+.bp-views {
+  left: 10px;
+  padding-left: 6px;
+  font-weight: 600;
+  font-size: 12px;
+}
+.bp-views svg {
+  margin-right: 3px;
+}
+.bp-views button {
+  width: 23px;
+  height: 23px;
+}
+.bp-overlay {
+  pointer-events: none;
+  position: absolute;
+  inset: 12px 12px 44px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+.bp-root .bp-toast {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  border: 1px solid #12120b17;
+  font-size: 12px;
+  padding: 5px 10px;
+  background: #fffffff0;
+  white-space: normal;
+  max-width: 100%;
+}
+.bp-root button.bp-toast {
+  pointer-events: auto;
+}
+.bp-empty {
+  align-self: center;
+  color: var(--dim, #5e605a);
+  max-width: 88%;
+  overflow-wrap: anywhere;
+}
+.bp-root .bp-tabs {
+  gap: 18px;
+  height: 39px;
+}
+.bp-tabs button {
+  height: 100%;
+  color: var(--dim, #5e605a);
+  font-weight: 600;
+  position: relative;
+  min-width: 32px;
+}
+.bp-tabs button[aria-pressed="true"] {
+  color: var(--ink, #171816);
+}
+.bp-tabs button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--ink, #171816);
+}
+.bp-tabs button:hover {
+  background: transparent;
+  color: #000;
+}
+.bp-tabs .bp-reset {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 400;
+}
+.bp-controls {
+  height: clamp(102px, 27%, 270px);
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 8px 12px 10px;
+}
+.bp-field,
+.bp-controls dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 39fr) minmax(0, 61fr);
+  gap: 10px;
+  align-items: center;
+  min-height: 35px;
+}
+.bp-field > span,
+.bp-part > span,
+.bp-notice > span {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.bp-field select {
+  width: 100%;
+  height: 28px;
+  font-size: 12px;
+  border-radius: 0;
+  background: var(--paper, #f5f5f2);
+  border: 1px solid var(--line, #dadbd5);
+  padding: 0 5px;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.bp-range {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.bp-range input {
+  cursor: pointer;
+  flex: 1;
+  width: 0;
+  accent-color: var(--ink, #171816);
+}
+.bp-range output {
+  font: 12px var(--mono, monospace);
+  min-width: 31px;
+  text-align: right;
+}
+.bp-controls dl,
+.bp-controls dd {
+  margin: 0;
+}
+.bp-controls dl > div {
+  min-height: 25px;
+}
+.bp-controls dd {
+  font: 13px var(--mono, monospace);
+  text-align: right;
+}
+.bp-controls p {
+  line-height: 1.65;
+  font-size: 12px;
+  margin: 6px 0;
+  color: var(--dim, #5e605a);
+  overflow-wrap: anywhere;
+}
+.bp-controls .bp-part,
+.bp-controls .bp-notice {
+  width: 100%;
+  min-width: 0;
+  gap: 8px;
+  justify-content: flex-start;
+  padding: 8px 4px;
+}
+.bp-controls .bp-part {
+  border-bottom: 1px solid var(--line, #dadbd5);
+  font: 12px var(--mono, monospace);
+}
+.bp-part svg,
+.bp-notice svg {
+  flex: none;
+}
+.bp-part small {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--dim, #5e605a);
+}
+.bp-part[aria-pressed="false"] {
+  opacity: 0.56;
+}
+.bp-controls .bp-notice,
+.bp-controls .bp-issue {
+  font-size: 12px;
+  color: #795310;
+  background: #fff9e6;
+}
+.bp-fault {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 28px;
+  line-height: 1.6;
+}
+.bp-fault strong {
+  font-size: 16px;
+}
+.bp-fault span {
+  text-align: center;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  color: var(--dim, #5e605a);
+}
+.bp-fault button {
+  font-weight: 600;
+  height: 32px;
+  padding: 0 16px;
+  margin-top: 6px;
+}
+.bp-spin {
+  animation: bp-rotate 1s linear infinite;
+}
+@keyframes bp-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .bp-root .bp-view {
+    background: radial-gradient(ellipse at 50% 41%, #464a49, #2c2f2f);
+  }
+  .bp-caption,
+  .bp-views,
+  .bp-root .bp-toast {
+    background: #141615dc;
+    color: #f0f1ef;
+    border-color: #ffffff43;
+  }
+  .bp-controls .bp-notice,
+  .bp-controls .bp-issue {
+    background: #423416;
+    color: #f4d999;
+  }
+  .bp-range input {
+    accent-color: var(--accent, #fffa00);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bp-spin {
+    animation: none;
+  }
+}
