@@ -38,6 +38,6 @@
 
 ## 分发状态和后续
 
-通过 [GitHub Releases](https://github.com/Dr-hydra/BEM-Studio/releases) 提供本地编译的 Windows x64 安装版、便携版和对应源码。此版本未签名，未启用云端 CI。
+通过 [GitHub Releases](https://github.com/Dr-hydra/BEM-Studio/releases) 提供本地编译的 Windows x64 安装版、便携版和对应源码。0.1.0 首批未签名的附件已更新为自签名版，功能和版本号不变。签名者为 `Better Endfield Next`，详见[代码签名](build.md#windows-代码签名)。未启用云端 CI。
 
 应用内自动更新与回退、任意组合插件一键安装、完整 Blender 窗口嵌入和游戏内自动验收不在当前实现中。现有商店可管理推荐源及安装部分固定版本的 Skill。图生模型服务需要用户自行配置相应扩展与服务授权。

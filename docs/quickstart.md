@@ -2,7 +2,9 @@
 
 ## 第一次打开
 
-从 [GitHub Releases](https://github.com/Dr-hydra/BEM-Studio/releases/latest) 选择 Windows x64 安装版或便携版，两者功能相同。安装版按安装向导完成安装。便携版先完整解压到可写目录，保持 `BEM Studio.exe` 与 `runtime` 文件夹相邻，再双击程序。程序需要 WebView2。本版本未签名。可在「设置 → 关于与更新」手动检查新版本。
+从 [GitHub Releases](https://github.com/Dr-hydra/BEM-Studio/releases/latest) 选择 Windows x64 安装版或便携版，两者功能相同。安装版按安装向导完成安装。便携版先完整解压到可写目录，保持 `BEM Studio.exe` 与 `runtime` 文件夹相邻，再双击程序。程序需要 WebView2。可在「设置 → 关于与更新」手动检查新版本。
+
+官方发布的主程序和安装程序使用 `Better Endfield Next` 自签名证书。Windows 默认不信任此证书，仍可能提示未知发布者。请从上述发布页下载，并核对文件属性中的数字签名。
 
 1. 选择「打开工作区」指定本地工程，或「新建工作区」选择父目录并输入新名称。每个对话都属于一个工作区。
 2. 只想查看模型时可以稍后配置账号。打开右侧文件面板，选择工作区里的 .bem 或单模型 ZIP。检查页显示工具读取的资料，点校验可检查文件，切换到预览页旋转模型、改变选项或查看线框。

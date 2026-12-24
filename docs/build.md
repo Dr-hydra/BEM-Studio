@@ -45,6 +45,20 @@ python -B -X utf8 scripts/check_local.py
 
 默认发布源为 [Dr-hydra/BEM-Studio](https://github.com/Dr-hydra/BEM-Studio/releases)。维护自己的发行版时可在编译前传入环境变量 `BEM_STUDIO_REPOSITORY=owner/repo`，改变检查更新时访问的仓库。仓库不配置云端 CI。
 
+## Windows 代码签名
+
+正式包使用 `Better Endfield Next` 的自签名代码签名证书。证书 SHA-256 指纹为 `B1BF40F1A225DD20A0603DD4CE828C29A102956E178188E899F82602AFC45D96`。这是证书的标识，适用于不同版本的程序。Windows 默认不信任自签名证书，可能提示未知发布者。无需为运行程序更改系统根证书设置。
+
+在已配置 Windows SDK 和发布证书的维护者电脑上，使用以下命令生成签名包。
+
+```powershell
+python -B -X utf8 scripts/package_local.py --sign
+```
+
+签名脚本从当前用户的个人证书存储区读取证书，按上述指纹匹配有效的签名身份。使用自己的证书构建时可通过 `BEM_STUDIO_SIGNER_SHA256` 指定证书指纹。找不到匹配证书时，签名构建会报错。普通本地开发可省略 `--sign`。
+
+脚本为便携版主程序、安装版主程序、NSIS 安装器和卸载器，以及 BEM Converter、BEM Tools、BEM Compose 应用 SHA-256 Authenticode 签名。安装版在 Tauri 写入包类型后、NSIS 收入主程序前完成签名。第三方运行时保留原样，脚本不导出私钥。
+
 ## 0.1.0 随包源码
 
 Release 中 `BEM-Studio-0.1.0-source.zip` 包含 Studio 源码、锁文件和构建脚本，以及 `BEM-Tools-source/` 内独立工具使用的源码补充。GitHub 自动生成的源码压缩包只包含本仓库文件。

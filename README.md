@@ -191,6 +191,7 @@ Studio 不直接集成各家图生模型 API。创作者可导入 MCP 配置或 
 ## 首版安装、更新与分发
 
 - Windows x64 提供安装版 EXE 和便携版 ZIP。首版由维护者在本地编译、验证、打包和上传，仅通过 BEM Studio 的 GitHub Releases 发布。暂不部署云端 CI。
+- 主程序、安装器、卸载器及三个 BEM 工具使用 `Better Endfield Next` 自签名证书。Windows 默认不信任该证书，详情见[签名与核对](docs/build.md#windows-代码签名)。
 - 在「设置 → 关于与更新」手动检查 GitHub 上的最新正式版。当前版本不自动下载或安装更新。
 - Codex 引擎与预装扩展随 Studio 验证后更新。BEM Tools 与 `bem-creator` 保持配套。Blender 由创作者自行维护。
 

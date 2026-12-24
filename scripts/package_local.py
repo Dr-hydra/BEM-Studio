@@ -1,4 +1,4 @@
-"""Build Windows x64 artifacts locally. Does not upload or sign anything."""
+"""Build Windows x64 packages locally, optionally signing the first-party executables."""
 
 from __future__ import annotations
 
@@ -110,7 +110,7 @@ def resources():
         if (
             f.is_symlink()
             or f.name in (".bem-cli.local", ".git", ".env", "auth.json", "studio.db", "__pycache__")
-            or f.suffix.lower() in {".key", ".pdb", ".pemkey", ".bem", ".blend", ".pyc"}
+            or f.suffix.lower() in {".key", ".pdb", ".pemkey", ".pfx", ".p12", ".bem", ".blend", ".pyc"}
         ):
             raise ValueError("Unexpected file in resources: " + str(f))
         if f.is_file():
@@ -139,7 +139,7 @@ def portable(exe, files):
     print(destination, destination.stat().st_size, "bytes")
 
 
-def installer():
+def installer(signer=None):
     cfg = {
         "bundle": {
             "resources": {
@@ -149,12 +149,16 @@ def installer():
             }
         }
     }
+    if signer:
+        cfg["bundle"]["windows"] = {"nsis": {"installerHooks": signer.installer_hooks(BUILD)}}
     config = BUILD / "bundle.json"
     config.write_text(json.dumps(cfg, ensure_ascii=False), encoding="utf-8")
     run("node", CLI, "bundle", "--ci", "-b", "nsis", "--config", config)
     setup = next((RELEASE / "bundle/nsis").glob(f"*_{VERSION}_x64-setup.exe"))
     if setup.stat().st_size < 50_000_000:
         raise ValueError("Installer unexpectedly small. Verify runtime inclusion.")
+    if signer:
+        signer.sign(setup)
     target = OUT / f"{STEM}-setup.exe"
     shutil.copyfile(setup, target)
     print(target, target.stat().st_size, "bytes")
@@ -162,6 +166,7 @@ def installer():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--sign", action="store_true", help="Use the Windows release certificate from CurrentUser/My")
     parser.add_argument(
         "--reuse-build", action="store_true", help="Reuse a previously compiled Tauri executable"
     )
@@ -189,11 +194,24 @@ def main():
         raise FileNotFoundError(exe)
     notices()
     files = list(resources())
+    signer = None
+    if args.sign:
+        from windows_sign import BEM_EXECUTABLES, WindowsSigner
+
+        signer = WindowsSigner()
+        signer.sign(*(RUNTIME / path for path in BEM_EXECUTABLES))
     print(len(files), "runtime files")
     if args.only != "setup":
-        portable(exe, files)
+        if signer:
+            with tempfile.TemporaryDirectory(dir=BUILD) as td:
+                signed = Path(td) / "BEM Studio.exe"
+                shutil.copyfile(exe, signed)
+                signer.sign(signed)
+                portable(signed, files)
+        else:
+            portable(exe, files)
     if args.only != "portable":
-        installer()
+        installer(signer)
 
 
 if __name__ == "__main__":
