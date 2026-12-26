@@ -3,6 +3,7 @@ import { ArrowDown, ArrowRight, FolderOpen } from "lucide-react"
 import { Contours, Mark } from "./Artwork"
 import { Composer } from "./Composer"
 import { ApprovalBox, MessageRow } from "./Messages"
+import { android } from "../mobile"
 import { Busy, IconButton, Label, type ViewProps } from "./common"
 
 export function Conversation(props: ViewProps) {
@@ -50,7 +51,11 @@ export function Conversation(props: ViewProps) {
               <Label>NEW CONVERSATION</Label>
             </div>
             <h1>想做什么模型？</h1>
-            <button className="bs-link" title={url} onClick={() => actions.reveal(url)}>
+            <button
+              className="bs-link"
+              title={url}
+              onClick={() => (android ? actions.panel(true) : actions.reveal(url))}
+            >
               <FolderOpen size={15} />
               <span className="bs-overflow">{workspace?.name}</span>
             </button>

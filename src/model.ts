@@ -84,6 +84,7 @@ export type Question = {
 }
 export type Approval = { id: string; title: string; detail: string; questions?: Question[] }
 export type Tool = {
+  warning?: string
   id: string
   name: string
   path: string
@@ -131,6 +132,7 @@ export type StudioState = {
   access: Access
   ready: boolean
   workspaces: Workspace[]
+  workspacePicker?: "create" | "open"
   workspace?: Workspace
   thread?: Thread
   sources: string[]
@@ -162,7 +164,8 @@ export type StudioActions = {
   installExtension: (id: string) => Promise<boolean>
   market: (op: "refresh" | "add" | "remove" | "local", source?: string) => Promise<void>
   about: (op: "license" | "update") => Promise<string>
-  openWorkspace: (create?: boolean) => Promise<void> // native folder picker or create
+  openWorkspace: (create?: boolean) => Promise<void>
+  closeWorkspacePicker: () => void
   selectWorkspace: (id: string) => void
   forgetWorkspace: (id: string) => Promise<void>
   newThread: () => void

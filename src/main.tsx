@@ -5,12 +5,14 @@ import { listen } from "@tauri-apps/api/event"
 import { getCurrentWebview } from "@tauri-apps/api/webview"
 import { getCurrentWindow } from "@tauri-apps/api/window"
 import { Studio } from "./ui/Studio"
+import { android } from "./mobile"
+import "./ui/mobile.css"
 import { buildController } from "./controller"
 import type { Entry } from "./model"
 
 const desktop = isTauri()
 const controller = buildController((op, arg, wid, tid) => {
-  if (!desktop) return Promise.reject("请在 BEM Studio 桌面应用中使用本机功能。")
+  if (!desktop) return Promise.reject("请在 BEM Studio 应用中使用本机功能。")
   return invoke("studio", { op, arg, wid, tid })
 }, desktop)
 const BemPreview = lazy(() => import("./preview"))
@@ -106,6 +108,12 @@ async function run() {
     await listen<Parameters<typeof controller.receive>[0]>("studio-event", (e) =>
       controller.receive(e.payload),
     )
+    if (android) {
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) void controller.flush()
+      })
+      return controller.init()
+    }
     await getCurrentWebview().onDragDropEvent(({ payload }) => {
       if (payload.type === "drop") void controller.actions.attach(payload.paths)
     })

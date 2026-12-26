@@ -27,6 +27,8 @@ struct Live {
     signature: Value,
     active: Arc<AtomicBool>,
     pending: Arc<Mutex<HashMap<String, Value>>>,
+    #[cfg(target_os = "android")]
+    idle_since: Arc<Mutex<Option<std::time::Instant>>>,
 }
 impl Drop for Live {
     fn drop(&mut self) {
@@ -37,10 +39,27 @@ impl Drop for Live {
 #[derive(Default)]
 pub struct Runner(Mutex<Option<Live>>);
 impl Runner {
+    #[cfg(target_os = "android")]
+    pub fn reap(&self) {
+        if let Ok(mut guard) = self.0.try_lock() {
+            let expired = guard.as_ref().is_some_and(|live| {
+                live.idle_since
+                    .lock()
+                    .ok()
+                    .and_then(|v| *v)
+                    .is_some_and(|t| t.elapsed() >= Duration::from_secs(600))
+            });
+            if expired && !crate::android::busy() {
+                guard.take();
+            }
+        }
+    }
     pub fn stop(&self) {
         if let Ok(mut guard) = self.0.lock() {
             guard.take();
         }
+        #[cfg(target_os = "android")]
+        crate::android::finish_turn("");
     }
 }
 
@@ -194,10 +213,15 @@ fn history_target(s: &Store, settings: &Value, tid: &str) -> Result<String> {
         .as_str()
         .filter(|p| *p != target)
     {
+        #[cfg(target_os = "android")]
+        let approved = crate::android::confirm("将已有对话发送给其他服务？", &format!("上次使用 {previous}\n当前选择 {target}\n继续会将历史消息、图片及工具输出转交给当前服务。"))?;
+        #[cfg(windows)]
         let ok=rfd::MessageDialog::new().set_title("将已有对话发送给其他服务？")
           .set_description(format!("该对话上次使用 {previous}\n当前选择 {target}\n\n继续会将对话上下文（可能含图片和工具输出）提供给当前服务。取消后可以新建空白对话。"))
           .set_buttons(rfd::MessageButtons::OkCancel).show();
-        if ok != rfd::MessageDialogResult::Ok {
+        #[cfg(windows)]
+        let approved = ok == rfd::MessageDialogResult::Ok;
+        if !approved {
             return Err("已取消向新服务发送历史对话。".into());
         }
     }
@@ -218,7 +242,7 @@ fn launch(
     let mut cfg = EngineConfig::new(
         paths
             .get("codex")
-            .ok_or("尚未找到 Codex App Server，请在运行环境中指定 codex.exe")?,
+            .ok_or("尚未找到 Codex App Server，请检查运行环境")?,
         &s.home,
         &dir,
     );
@@ -272,6 +296,14 @@ fn launch(
     secrets.push(provider.api_key.clone());
     cfg.provider = Some(provider);
     tools::configure(&mut cfg, &paths)?;
+    #[cfg(target_os = "android")]
+    crate::android::prepare_engine(
+        s,
+        &mut cfg,
+        &dir,
+        plan,
+        text(&signature, "access") == "full" && command != "fork",
+    )?;
     let roots = extensions::configure(s, &mut cfg, wid, settings, &paths, plan)?;
     let servers = cfg.config["mcp_servers"]
         .as_object()
@@ -290,6 +322,10 @@ fn launch(
     let responses = pending.clone();
     let remote_id = Arc::new(Mutex::new(String::new()));
     let rid = remote_id.clone();
+    #[cfg(target_os = "android")]
+    let idle_since = Arc::new(Mutex::new(None));
+    #[cfg(target_os = "android")]
+    let timer = idle_since.clone();
     let client = Engine::start(cfg, move |ev| {
         if !keep.load(Ordering::Acquire) {
             return;
@@ -310,6 +346,26 @@ fn launch(
                 if let Ok(mut p) = responses.lock() {
                     p.remove(&ev["params"]["requestId"].to_string());
                 }
+            }
+            #[cfg(target_os = "android")]
+            match text(&ev, "method") {
+                "turn/completed" | "studio/exit" => {
+                    if let Ok(mut v) = timer.lock() {
+                        *v = Some(std::time::Instant::now());
+                    }
+                    crate::android::finish_turn(&local);
+                }
+                "turn/started" => {
+                    if let Ok(mut v) = timer.lock() {
+                        *v = None;
+                    }
+                }
+                "thread/compacted" if !crate::android::busy() => {
+                    if let Ok(mut v) = timer.lock() {
+                        *v = Some(std::time::Instant::now());
+                    }
+                }
+                _ => {}
             }
             emit(json!({"thread":local,"event":ev}));
         }
@@ -392,6 +448,8 @@ fn launch(
         active,
         pending,
         signature,
+        #[cfg(target_os = "android")]
+        idle_since,
     })
 }
 
@@ -451,7 +509,10 @@ pub fn execute(
         if arg["mode"].is_string() && arg["mode"] != settings["mode"] {
             return Err("工作模式尚未保存，请重新选择模式再发送。".into());
         }
-        let signature = json!({"settings":settings,"instructions":instructions(&settings,&mem),"plugins":s.pref("extensions")?, "access":text(arg,"access")});
+        let prompt = instructions(&settings, &mem);
+        #[cfg(target_os = "android")]
+        let prompt = format!("{prompt}\n{}", crate::android::instructions(s, &settings)?);
+        let signature = json!({"settings":settings,"instructions":prompt,"plugins":s.pref("extensions")?, "access":text(arg,"access")});
         if op == "fork"
             || !guard.as_ref().is_some_and(|v| {
                 v.client.is_alive()
@@ -482,6 +543,10 @@ pub fn execute(
         .filter(|l| l.local == tid && l.workspace == wid)
         .ok_or("会话未连接")?;
     let engine = &live.client;
+    #[cfg(target_os = "android")]
+    if matches!(op, "start" | "compact") {
+        *live.idle_since.lock().map_err(err)? = None;
+    }
     match op {
         "answer" => answer(live, arg),
         "stop" => {

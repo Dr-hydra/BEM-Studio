@@ -4,6 +4,7 @@ use serde_json::{json, Value};
 use std::{
     fs,
     path::{Path, PathBuf},
+    sync::{Arc, Mutex, MutexGuard},
     time::{SystemTime, UNIX_EPOCH},
 };
 use uuid::Uuid;
@@ -21,6 +22,8 @@ pub fn absolute(path: &Path) -> Result<PathBuf> {
     dunce::canonicalize(path).map_err(|e| format!("路径不可用 · {} ({e})", path.display()))
 }
 pub fn inside(root: &Path, path: &Path) -> Result<PathBuf> {
+    #[cfg(target_os = "android")]
+    let root = absolute(root)?;
     let p = absolute(&root.join(path))?;
     if !p.starts_with(root) {
         return Err("仅支持工作区内的文件".into());
@@ -39,6 +42,7 @@ pub fn save_file(path: &Path, data: &[u8]) -> Result<()> {
 
 #[derive(Clone)]
 pub struct Store {
+    database: Arc<Mutex<Connection>>,
     pub base: PathBuf,
     pub home: PathBuf,
     pub resources: PathBuf,
@@ -47,26 +51,29 @@ impl Store {
     pub fn new(base: PathBuf, resources: PathBuf) -> Result<Self> {
         let home = base.join("engine");
         fs::create_dir_all(&home).map_err(err)?;
-        let s = Self {
-            base,
-            home,
-            resources,
-        };
-        s.db()?.execute_batch("PRAGMA journal_mode=WAL;
+        // Reuse the same database across the UI and worker threads. Reopening
+        // it for every query can resolve to a different file under translation.
+        let db = Connection::open(base.join("studio.db")).map_err(err)?;
+        db.busy_timeout(std::time::Duration::from_secs(6))
+            .map_err(err)?;
+        db.execute_batch("PRAGMA foreign_keys=ON;").map_err(err)?;
+        db.execute_batch("PRAGMA journal_mode=WAL;
  CREATE TABLE IF NOT EXISTS prefs(key TEXT PRIMARY KEY, value TEXT);
  CREATE TABLE IF NOT EXISTS vault(id TEXT PRIMARY KEY, sealed BLOB NOT NULL);
  CREATE TABLE IF NOT EXISTS workspace(id TEXT PRIMARY KEY, path TEXT NOT NULL COLLATE NOCASE UNIQUE, recent INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS thread(id TEXT PRIMARY KEY, workspace TEXT NOT NULL REFERENCES workspace(id) ON DELETE CASCADE, title TEXT NOT NULL, updated INTEGER NOT NULL, remote TEXT, messages TEXT NOT NULL DEFAULT '[]', usage TEXT, archived INTEGER NOT NULL DEFAULT 0);
  CREATE INDEX IF NOT EXISTS threads_by_workspace ON thread(workspace,updated);
  CREATE TABLE IF NOT EXISTS marks(workspace TEXT NOT NULL REFERENCES workspace(id) ON DELETE CASCADE, path TEXT NOT NULL, PRIMARY KEY(workspace,path));").map_err(err)?;
-        Ok(s)
+        Ok(Self {
+            base,
+            home,
+            resources,
+            database: Arc::new(Mutex::new(db)),
+        })
     }
-    pub fn db(&self) -> Result<Connection> {
-        let c = Connection::open(self.base.join("studio.db")).map_err(err)?;
-        c.busy_timeout(std::time::Duration::from_secs(6))
-            .map_err(err)?;
-        c.execute_batch("PRAGMA foreign_keys=ON;").map_err(err)?;
-        Ok(c)
+
+    pub fn db(&self) -> Result<MutexGuard<'_, Connection>> {
+        self.database.lock().map_err(err)
     }
     pub fn pref(&self, key: &str) -> Result<Value> {
         let v: Option<String> = self
@@ -90,6 +97,10 @@ impl Store {
     }
     pub fn settings(&self) -> Result<Value> {
         let mut s = self.pref("settings")?;
+        #[cfg(target_os = "android")]
+        if s["previewPlatform"].is_null() {
+            s["previewPlatform"] = json!("android");
+        }
         let profiles = self.pref("profiles")?;
         s["profiles"] = if profiles.is_array() {
             profiles
@@ -179,10 +190,12 @@ impl Store {
         Ok(json!(workspaces))
     }
     pub fn history(&self, op: &str, wid: &str, t: &str, arg: Value) -> Result<Value> {
+        if matches!(op, "touch" | "create") {
+            self.root(wid)?;
+        }
         let db = self.db()?;
         match op {
             "touch" => {
-                self.root(wid)?;
                 db.execute(
                     "UPDATE workspace SET recent=? WHERE id=?",
                     params![now(), wid],
@@ -194,7 +207,6 @@ impl Store {
                     .map_err(err)?;
             }
             "create" => {
-                self.root(wid)?;
                 let uid = id();
                 let title = text(&arg, "title")
                     .trim()
@@ -384,6 +396,23 @@ mod tests {
             .unwrap();
         let tid = t.as_str().unwrap();
         s.bind(key, tid, "test").unwrap();
+        let worker = s.clone();
+        std::thread::spawn(move || {
+            worker.put("sample", &json!("kept")).unwrap();
+            worker
+                .db()
+                .unwrap()
+                .execute("CREATE TEMP TABLE shared_session (id INT)", [])
+                .unwrap();
+        })
+        .join()
+        .unwrap();
+        assert_eq!(s.pref("sample").unwrap(), "kept");
+        s.db()
+            .unwrap()
+            .execute("DROP TABLE shared_session", [])
+            .unwrap();
+        assert_eq!(s.remote(key, tid).unwrap().as_deref(), Some("test"));
         assert!(s.remote(text(&wb, "id"), tid).is_err());
         assert!(inside(&absolute(&a).unwrap(), &b).is_err());
         s.memory(key, Some(&json!({"notes":"已验证"}))).unwrap();

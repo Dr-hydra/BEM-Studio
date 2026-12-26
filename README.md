@@ -1,8 +1,10 @@
 # BEM Studio
 
-面向 Better Endfield 模型创作者的独立桌面工作站。创作者可以让 AI 完成转换，也可以在 Blender 中参与编辑、比较效果，再交给 AI 继续处理。
+面向 Better Endfield 模型创作者的独立工作台。创作者可以让 AI 完成转换，也可以在 Blender 中参与编辑、比较效果，再交给 AI 继续处理。
 
-**[下载 Windows x64 版](https://github.com/Dr-hydra/BEM-Studio/releases/latest)** · [使用指南](docs/quickstart.md) · [Better Endfield](https://github.com/Dr-hydra/Better-Endfield)
+**[下载 Windows 和 Android 版](https://github.com/Dr-hydra/BEM-Studio/releases/latest)** · [Windows 指南](docs/quickstart.md) · [安卓指南](docs/android.md) · [Better Endfield](https://github.com/Dr-hydra/Better-Endfield)
+
+Android 首次公开测试，建议 ARM64 手机选择 `arm64-blender.apk`，x86_64 模拟器选择 `x86_64-blender.apk`。完整版内置后台 Blender，建模时不用打开另一个应用。只需处理文件、查看成品或使用外部插件时，也可选同架构的 `lite.apk`。已在 MuMu Android 15 验证部分流程，ARM64 真机兼容性仍待确认。
 
 安装版运行 `setup.exe` 结尾的文件。便携版完整解压 `portable.zip` 后双击 `BEM Studio.exe`，保留旁边的 `runtime` 文件夹。两种版本功能相同。
 
@@ -188,16 +190,16 @@ Studio 不直接集成各家图生模型 API。创作者可导入 MCP 配置或 
 - Agent 可直接调用 MCP 工具提交参考图、查询进度、取回模型。Skill 可编排这些步骤，也可调用配套脚本或本地工具完成生成。
 - 扩展负责服务特有的授权与调用。Studio 负责展示任务状态，将生成结果纳入工程，供预览和 Blender 后续加工。
 
-## 首版安装、更新与分发
+## 安装、更新与分发
 
-- Windows x64 提供安装版 EXE 和便携版 ZIP。首版由维护者在本地编译、验证、打包和上传，仅通过 BEM Studio 的 GitHub Releases 发布。暂不部署云端 CI。
-- 主程序、安装器、卸载器及三个 BEM 工具使用 `Better Endfield Next` 自签名证书。Windows 默认不信任该证书，详情见[签名与核对](docs/build.md#windows-代码签名)。
+- Windows x64 提供安装版 EXE 和便携版 ZIP，Android 提供按架构打包的 APK。维护者在本地编译、验证和签名，通过 GitHub Releases 发布。
+- Windows 主程序、安装器、卸载器及三个 BEM 工具使用 `Better Endfield Next` 自签名证书。Windows 默认不信任该证书，详情见[签名与核对](docs/build.md#windows-代码签名)。Android 使用独立的 Studio 发布签名。
 - 在「设置 → 关于与更新」手动检查 GitHub 上的最新正式版。当前版本不自动下载或安装更新。
-- Codex 引擎与预装扩展随 Studio 验证后更新。BEM Tools 与 `bem-creator` 保持配套。Blender 由创作者自行维护。
+- Codex 引擎与预装扩展随 Studio 验证后更新。BEM Tools 与 `bem-creator` 保持配套。外部 Blender 由创作者自行维护，Android 完整版中的后台 Blender 随应用更新。
 
 ### 许可证
 
-Studio 自有代码使用 [AGPL-3.0-only](LICENSE)。各依赖保留自身许可证。随包声明见 `runtime/notices/` 和各组件目录，对应源码与构建说明见[本地编译与打包](docs/build.md)及 Release 所附的 `source.zip`。
+Studio 自有代码使用 [AGPL-3.0-only](LICENSE)。各依赖保留自身许可证。对应版本的源代码见仓库的 [Git 标签](https://github.com/Dr-hydra/BEM-Studio/tags)，构建方法和组件来源见 [Windows 构建说明](docs/build.md) 与 [Android 构建说明](docs/android.md#本地打包)。Windows 随包声明位于 `runtime/notices/` 和各组件目录，Android 可在「设置 → 运行环境 → 组件来源」导出清单。
 
 ## Better Endfield 试装与验收
 

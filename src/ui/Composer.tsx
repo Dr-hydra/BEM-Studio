@@ -21,6 +21,7 @@ import {
   X,
 } from "lucide-react"
 import type { Access, StudioProps } from "../model"
+import { android } from "../mobile"
 import {
   baseName,
   Confirm,
@@ -37,11 +38,19 @@ import {
 } from "./common"
 
 const accessChoices = {
-  ask: { label: "按需审批", icon: ShieldCheck, hint: "在工作区沙箱内写入。需要审批时，由你确认。" },
+  ask: {
+    label: "按需审批",
+    icon: ShieldCheck,
+    hint: android
+      ? "使用工程和 Blender 工具，写入前按提示确认。通用终端关闭。"
+      : "在工作区沙箱内写入。需要审批时，由你确认。",
+  },
   auto: {
     label: "自动审批",
     icon: Bot,
-    hint: "在工作区沙箱内写入。Codex 审查代理独立审批，部分请求仍需你确认。可能产生额外请求和费用。",
+    hint: android
+      ? "由 Codex 审查适用的请求。工具仍可能请你确认，通用终端关闭。可能产生额外费用。"
+      : "在工作区沙箱内写入。Codex 审查代理独立审批，部分请求仍需你确认。可能产生额外请求和费用。",
   },
   full: {
     label: "完全访问",
@@ -108,8 +117,9 @@ function AccessPicker({ state, actions }: StudioProps) {
           body={
             <>
               <p>
-                Codex
-                将在当前系统用户权限下执行命令、联网，也可以读取、修改或删除工作区外的文件，无需逐次审批。
+                {android
+                  ? "Codex 可在 Studio 的 Linux 环境内直接运行命令、联网和修改文件，包括当前工程之外的运行数据。Linux 环境不提供独立的命令沙箱。"
+                  : "Codex 将在当前系统用户权限下执行命令、联网，也可以读取、修改或删除工作区外的文件，无需逐次审批。"}
               </p>
               <p className="bs-inline-note">
                 仅在信任当前任务和素材时开启。切换对话或重启 Studio 后，完全访问将失效。
@@ -474,7 +484,7 @@ export function Composer({ state, actions, navigate, isNew }: { isNew: boolean }
                 return
               }
             }
-            if (e.key === "Enter" && !e.shiftKey && !e.repeat) {
+            if (e.key === "Enter" && !e.shiftKey && !e.repeat && (!android || e.ctrlKey)) {
               e.preventDefault()
               void submit()
             }
@@ -526,7 +536,7 @@ export function Composer({ state, actions, navigate, isNew }: { isNew: boolean }
             <IconButton
               icon={ArrowUp}
               className="bs-send"
-              label={busy ? "追加指令" : "发送 (Enter)"}
+              label={busy ? "追加指令" : android ? "发送" : "发送 (Enter)"}
               onClick={() => void submit()}
               disabled={!canSend}
             />

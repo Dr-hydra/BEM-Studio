@@ -1,5 +1,6 @@
 import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { invoke } from "@tauri-apps/api/core"
+import { android } from "../mobile"
 import {
   AlertTriangle,
   Axis3D,
@@ -196,7 +197,9 @@ function Viewer({ opened, path, reload, attach }: PreviewInput & { opened: Opene
       <div className="bp-view" data-mode={mode}>
         <canvas
           ref={canvas}
-          aria-label="模型视口，拖动旋转，右键拖动平移，滚轮缩放"
+          aria-label={
+            android ? "模型视口，单指旋转，双指平移或缩放" : "模型视口，拖动旋转，右键拖动平移，滚轮缩放"
+          }
           onContextMenu={(e) => e.preventDefault()}
         />
         <div className="bp-overlay">
@@ -380,7 +383,8 @@ function Viewer({ opened, path, reload, attach }: PreviewInput & { opened: Opene
               </div>
             </dl>
             <p>
-              拖动旋转，右键拖动平移，滚轮缩放。预览使用静态几何和近似材质，游戏着色器、骨骼动画和特效需实机确认。
+              {android ? "单指拖动旋转，双指平移或捏合缩放。" : "拖动旋转，右键拖动平移，滚轮缩放。"}
+              预览使用静态几何和近似材质，游戏着色器、骨骼动画和特效需实机确认。
             </p>
             {notices.map((note, i) => (
               <p className="bp-issue" key={i}>

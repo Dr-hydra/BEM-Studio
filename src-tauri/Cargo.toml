@@ -1,11 +1,15 @@
 [package]
 name = "bem-studio"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0-only"
-description = "BEM Studio desktop"
+description = "BEM Studio"
 default-run = "bem-studio"
+
+[lib]
+name = "bem_studio_lib"
+crate-type = ["cdylib", "rlib"]
 
 [features]
 custom-protocol = ["tauri/custom-protocol"]
@@ -15,25 +19,31 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 tauri = { version = "2", features = [] }
-tauri-plugin-single-instance = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 uuid = { version = "1", features = ["v4"] }
 rusqlite = { version = "0.37", features = ["bundled"] }
-rfd = "0.15"
 toml = "0.9"
 base64 = "0.22"
 dunce = "1"
-reqwest = { version = "0.12", default-features=false, features = ["rustls-tls-native-roots", "json", "stream", "blocking"] }
+reqwest = { version = "0.12", default-features=false, features = ["json", "stream", "blocking"] }
 studio-engine = {path="../crates/studio-engine"}
 studio-bem = {path="../crates/studio-bem"}
 zip = { version = "4", default-features = false, features = ["deflate"] }
 tempfile = "3"
 url = "2"
-windows-sys = { version = "0.61", features = ["Win32_Security_Cryptography", "Win32_Foundation", "Win32_System_Memory", "Win32_Storage_FileSystem"] }
-winreg = "0.55"
 jsonwebtoken = {version="10", default-features=false, features= ["rust_crypto"] }
 sha2 = "0.10"
+
+[target.'cfg(windows)'.dependencies]
+tauri-plugin-single-instance = "2"
+rfd = "0.15"
+reqwest = {version="0.12", default-features=false, features= ["rustls-tls-native-roots"] }
+windows-sys = { version = "0.61", features = ["Win32_Security_Cryptography", "Win32_Foundation", "Win32_System_Memory", "Win32_Storage_FileSystem"] }
+winreg = "0.55"
+
+[target.'cfg(target_os = "android")'.dependencies]
+reqwest = {version="0.12", default-features=false, features= ["rustls-tls-webpki-roots"] }
 
 [profile.release]
 strip = true

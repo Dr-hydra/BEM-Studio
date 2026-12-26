@@ -91,10 +91,18 @@ fn run(cli: &Path, path: &Path, verb: &str) -> Result<Value, String> {
         use std::os::windows::process::CommandExt;
         cmd.creation_flags(0x08000000); // CREATE_NO_WINDOW
     }
+    cmd.current_dir(cli.parent().ok_or("无效的 BEM Tools 目录")?);
+    run_prepared(cmd, &path, verb)
+}
+
+/// Used by platform launchers which supply an interpreter and the CLI path.
+pub fn run_prepared(mut cmd: Command, path: &Path, verb: &str) -> Result<Value, String> {
+    if !matches!(verb, "inspect" | "validate") {
+        return Err("未知检查操作".into());
+    }
     let mut child = cmd
-        .current_dir(cli.parent().ok_or("无效的 BEM Tools 目录")?)
         .arg(verb)
-        .arg(&path)
+        .arg(path)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())

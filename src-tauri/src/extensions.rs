@@ -42,7 +42,8 @@ fn blender_dir(s: &Store, backend: &str) -> PathBuf {
 
 pub fn list(s: &Store, wid: &str, settings: &Value) -> Result<Value> {
     let mut result = vec![];
-    for (backend, name, desc, url) in [
+    #[cfg(windows)]
+    let backends = [
         (
             "community",
             "MCP for Blender",
@@ -55,7 +56,23 @@ pub fn list(s: &Store, wid: &str, settings: &Value) -> Result<Value> {
             "官方版 · Blender Python、场景与后台处理",
             "https://www.blender.org/lab/mcp-server/",
         ),
-    ] {
+    ];
+    #[cfg(target_os = "android")]
+    let backends = [(
+        "community",
+        "Blender",
+        if crate::android::blender::backend(s)? == "headless" {
+            if crate::android::blender::bundled(s) {
+                "内置后台 · 直接处理当前工作区，支持建模、场景预览与另存副本"
+            } else {
+                "本安装包没有后台组件，可在运行环境中切换到外部插件"
+            }
+        } else {
+            "外部插件 · 连接 Studio 插件或兼容的社区插件，支持场景、建模、截图与文件交换"
+        },
+        "https://github.com/Dr-hydra/BEM-Studio",
+    )];
+    for (backend, name, desc, url) in backends {
         let dir = blender_dir(s, backend);
         let active = settings["mcp"].as_str().unwrap_or("community") == backend;
         result.push(json!({"id":format!("blender-{backend}"),"kind":"mcp","name":name,"description":desc,"url":url,"path":dir,"origin":"内置","enabled":active,"installed":dir.is_dir()}));
@@ -100,6 +117,7 @@ fn validate_mcp(s: &str) -> Result<Vec<(String, Value)>> {
                 name.as_str(),
                 "blender" | "blender-community" | "blender-official"
             )
+            || (cfg!(target_os = "android") && name == "studio_project")
         {
             return Err(format!("无效或保留的 MCP 名称 {name}"));
         }
@@ -180,6 +198,14 @@ pub fn import(s: &Store, wid: &str, kind: &str, config: &str) -> Result<Value> {
     };
     let base = json!({"origin":"自定义","kind":kind,"installed":true,"custom":true,"scope":scope,"workspace":wid});
     if kind == "skill" {
+        #[cfg(target_os = "android")]
+        let pick_folder = tempfile::tempdir_in(&s.base).map_err(err)?;
+        #[cfg(target_os = "android")]
+        let Some(path) = crate::android::pick_skill(pick_folder.path())?
+        else {
+            return Ok(Value::Bool(false));
+        };
+        #[cfg(windows)]
         let Some(path) = rfd::FileDialog::new()
             .set_title("选择 SKILL.md 或单个 Skill ZIP")
             .add_filter("Skill", &["md", "zip"])
@@ -231,6 +257,13 @@ pub fn import(s: &Store, wid: &str, kind: &str, config: &str) -> Result<Value> {
             return Err("同名 Skill 已存在".into());
         }
         let mut folder = path.parent().ok_or("无法确定扩展目录")?.to_owned();
+        #[cfg(target_os = "android")]
+        if !managed {
+            let dest = dir.join(name);
+            fs::create_dir_all(&dest).map_err(err)?;
+            fs::copy(&path, dest.join("SKILL.md")).map_err(err)?;
+            folder = dest;
+        }
         if managed {
             fs::create_dir_all(&dir).map_err(err)?;
             let dest = dir.join(name);
@@ -328,24 +361,36 @@ pub fn configure(
                 server["default_tools_approval_mode"] = json!("prompt");
                 servers[name] = server;
             } else if paths.contains_key("blender") {
-                let dir = Path::new(text(item, "path"));
-                if let Some(py) = paths.get("python") {
-                    let launcher = dir.join("launch.py");
-                    if launcher.is_file() {
-                        servers["blender"] = json!({
-                            "command":py,"args":["-B","-X","utf8",launcher],"startup_timeout_sec":25,"tool_timeout_sec":240,
-                            "env":{"BLENDER_PATH":paths["blender"]},
-                            "default_tools_approval_mode":"auto",
-                            "tools":{
-                              "generate_3d":{"approval_mode":"prompt"},"render_cloud":{"approval_mode":"prompt"},
-                              "rig_model":{"approval_mode":"prompt"},"execute_blender_code":{"approval_mode":"prompt"},
-                              "execute_blender_code_for_cli":{"approval_mode":"prompt"},"get_addon_status":{"approval_mode":"prompt"}
-                            }
-                        })
+                #[cfg(target_os = "android")]
+                {
+                    crate::android::blender_server(s, cfg, &mut servers, wid)?;
+                    continue;
+                }
+                #[cfg(windows)]
+                {
+                    let dir = Path::new(text(item, "path"));
+                    if let Some(py) = paths.get("python") {
+                        let launcher = dir.join("launch.py");
+                        if launcher.is_file() {
+                            servers["blender"] = json!({
+                                "command":py,"args":["-B","-X","utf8",launcher],"startup_timeout_sec":25,"tool_timeout_sec":240,
+                                "env":{"BLENDER_PATH":paths["blender"]},
+                                "default_tools_approval_mode":"auto",
+                                "tools":{
+                                  "generate_3d":{"approval_mode":"prompt"},"render_cloud":{"approval_mode":"prompt"},
+                                  "rig_model":{"approval_mode":"prompt"},"execute_blender_code":{"approval_mode":"prompt"},
+                                  "execute_blender_code_for_cli":{"approval_mode":"prompt"},"get_addon_status":{"approval_mode":"prompt"}
+                                }
+                            })
+                        }
                     }
                 }
             }
         }
+    }
+    #[cfg(target_os = "android")]
+    if !plan {
+        crate::android::project_server(&mut servers);
     }
     cfg.config["skills"]["config"] = json!(hidden);
     cfg.config["mcp_servers"] = servers;

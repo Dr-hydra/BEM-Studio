@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { android } from "../mobile"
 import { ArrowUpRight, Download, FolderOpen, Plug, Plus, RefreshCw, Search, Trash2, X } from "lucide-react"
 import type { Extension } from "../model"
 import { Confirm, IconButton, Modal, Select, Switch, type ViewProps } from "./common"
@@ -310,21 +311,27 @@ export function Extensions(props: ViewProps) {
           <div>
             <strong>Blender MCP</strong>
             <p>
-              两个服务共用本机 9876 端口，切换前请退出原会话。
+              {android
+                ? "在「运行环境」中设置工作方式。内置后台可以独立建模，外部插件通过本机 9876 端口连接。"
+                : "两个服务共用本机 9876 端口，切换前请退出原会话。"}
               {state.settings.mcp === "official" && "官方版启动时需单独允许本次进程联网。"}
             </p>
           </div>
           <Select
             label="当前 Blender MCP"
             value={state.settings.mcp}
-            options={{ community: "社区版", official: "官方版", off: "停用" }}
+            options={
+              android
+                ? ({ community: "启用", off: "停用" } as Record<string, string>)
+                : { community: "社区版", official: "官方版", off: "停用" }
+            }
             disabled={state.busy}
             change={(mcp) =>
               actions.toggleExtension(`blender-${mcp === "off" ? state.settings.mcp : mcp}`, mcp !== "off")
             }
           />
           <button className="bs-link" onClick={() => void actions.openTool("blender-addon")}>
-            插件目录
+            {android ? "导出外部插件" : "插件目录"}
           </button>
         </div>
       )}

@@ -9,6 +9,9 @@ use std::{
 };
 use studio_engine::Provider;
 
+#[cfg(target_os = "android")]
+use crate::android::protect;
+#[cfg(windows)]
 fn protect(bytes: &[u8], encrypt: bool) -> Result<Vec<u8>> {
     use std::ptr::{null, null_mut};
     use windows_sys::Win32::{
@@ -64,10 +67,11 @@ impl Store {
             .transpose()
     }
     pub fn seal(&self, id: &str, value: &Value) -> Result<()> {
+        let sealed = protect(&serde_json::to_vec(value).map_err(err)?, true)?;
         self.db()?
             .execute(
                 "INSERT OR REPLACE INTO vault VALUES(?,?)",
-                params![id, protect(&serde_json::to_vec(value).map_err(err)?, true)?],
+                params![id, sealed],
             )
             .map_err(err)?;
         Ok(())

@@ -1,6 +1,7 @@
 import { it, expect, vi, afterEach } from "vitest"
 import { buildController, type Bridge } from "./controller"
 import { defaults } from "./defaults"
+import * as mobile from "./mobile"
 
 function harness() {
   const api = {
@@ -53,6 +54,23 @@ function harness() {
 }
 afterEach(() => {
   vi.useRealTimers()
+})
+it("Android 打开和新建共用可取消的目录选择器，不调用桌面文件对话框", async () => {
+  const platform = vi.spyOn(mobile, "android", "get").mockReturnValue(true)
+  try {
+    const { c, requests } = harness()
+    await c.init()
+    for (const create of [false, true]) {
+      await c.actions.openWorkspace(create)
+      expect(c.snapshot().workspacePicker).toBe(create ? "create" : "open")
+      c.actions.closeWorkspacePicker()
+      expect(c.snapshot().workspacePicker).toBeUndefined()
+    }
+    expect(requests).not.toContain("open:")
+    expect(c.snapshot().workspace).toBeUndefined()
+  } finally {
+    platform.mockRestore()
+  }
 })
 it("串联选择工作区、追加任务、审批、预算和停止，丢弃其他对话的事件", async () => {
   const { c, event, requests } = harness()

@@ -1,4 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react"
+import { android, mobile } from "../mobile"
+import { WorkspaceLocation } from "./WorkspaceLocation"
+import { MobileBlender } from "./MobileBlender"
 import {
   ArrowLeft,
   ArrowUp,
@@ -20,6 +23,9 @@ import {
   Scan,
   Search,
   ShieldCheck,
+  Share2,
+  Download,
+  FilePlus2,
   X,
 } from "lucide-react"
 import type { BemReport, Entry } from "../model"
@@ -137,11 +143,10 @@ export function FilePanel({ state, actions }: ViewProps) {
   const root = workspace?.path || ""
   const rootHere = directory === root || !directory
   const display =
-    directory === root || !directory
-      ? workspace?.name
-      : directory.slice(root.length).replace(/^[\\/]/, "")
+    directory === root || !directory ? workspace?.name : directory.slice(root.length).replace(/^[\\/]/, "")
   const canPreview = !!state.previewSlot
   const blend = !!selected && /\.blend$/i.test(selected.name)
+  const background = android && state.tools.some((t) => t.id === "blender-headless" && t.ready)
   const handleOpen = (entry: Entry) => {
     if (entry.dir) void actions.browse(entry.path)
     else {
@@ -167,6 +172,7 @@ export function FilePanel({ state, actions }: ViewProps) {
         </h2>
         {visiblePane === "files" ? (
           <>
+            {android && <WorkspaceLocation state={state} actions={actions} />}
             {selected && !selected.dir && (
               <IconButton
                 icon={FileSearch}
@@ -179,6 +185,13 @@ export function FilePanel({ state, actions }: ViewProps) {
               label="刷新目录"
               onClick={() => void actions.browse(directory || undefined)}
             />
+            {android && (
+              <IconButton
+                icon={FilePlus2}
+                label="导入手机文件到素材并引用"
+                onClick={() => void actions.attach()}
+              />
+            )}
           </>
         ) : (
           selected && (
@@ -213,8 +226,8 @@ export function FilePanel({ state, actions }: ViewProps) {
               {display}
             </span>
             <IconButton
-              icon={ArrowUpRight}
-              label="在资源管理器中打开"
+              icon={android ? Download : ArrowUpRight}
+              label={android ? "导出此目录 ZIP" : "在资源管理器中打开"}
               onClick={() => actions.reveal(directory || root)}
             />
           </div>
@@ -258,9 +271,7 @@ export function FilePanel({ state, actions }: ViewProps) {
                       />
                       <IconButton
                         icon={entry.marked ? BookMarked : Bookmark}
-                        label={
-                          entry.marked ? `取消 ${entry.name} 的存档标记` : `标记 ${entry.name} 为存档`
-                        }
+                        label={entry.marked ? `取消 ${entry.name} 的存档标记` : `标记 ${entry.name} 为存档`}
                         aria-pressed={entry.marked}
                         onClick={() => actions.mark(entry.path)}
                       />
@@ -275,6 +286,7 @@ export function FilePanel({ state, actions }: ViewProps) {
               </p>
             )}
           </div>
+          {background && <MobileBlender key={workspace?.id} state={state} actions={actions} />}
           <div className="bs-file-list-foot">
             <span>{filtered.length.toLocaleString()} 项</span>
             <span>当前目录 / {entries.filter((f) => f.marked).length.toLocaleString()} 个存档</span>
@@ -293,9 +305,20 @@ export function FilePanel({ state, actions }: ViewProps) {
                 <Scan size={15} />
                 预览
               </button>
+              {android && (
+                <IconButton
+                  label="分享文件"
+                  icon={Share2}
+                  onClick={() =>
+                    void mobile("share", { path: selected.path }, workspace?.id).catch((e) =>
+                      actions.notify(String(e), true),
+                    )
+                  }
+                />
+              )}
               <IconButton
-                label="在资源管理器中查看"
-                icon={ArrowUpRight}
+                label={android ? "另存到手机" : "在资源管理器中查看"}
+                icon={android ? Download : ArrowUpRight}
                 onClick={() => actions.reveal(selected.path)}
               />
             </div>
@@ -312,6 +335,18 @@ export function FilePanel({ state, actions }: ViewProps) {
                   </button>
                 )}
                 {inspecting && <Busy>正在读取模型包</Busy>}
+                {android && hasReport(selected) && (
+                  <button
+                    className="bs-btn bs-yellow"
+                    onClick={() =>
+                      void mobile("installBem", { path: selected.path }, workspace?.id).catch((e) =>
+                        actions.notify(String(e), true),
+                      )
+                    }
+                  >
+                    <ArrowUpRight size={16} /> 在 BE 中打开安装页
+                  </button>
+                )}
                 {hasReport(selected) && report && <Report report={report} />}
                 {!report && !inspecting && hasReport(selected) && (
                   <p className="bs-file-empty">暂时未取得包信息，请检查 BEM Tools 配置。</p>
@@ -329,16 +364,26 @@ export function FilePanel({ state, actions }: ViewProps) {
               <div className="bs-file-preview">
                 {blend ? (
                   <div className="bs-file-empty">
-                    <p>在本机 Blender 中查看和编辑此工程。</p>
+                    <p>
+                      {background
+                        ? "在 Studio 内打开工作副本，保留原文件。相对引用的贴图和关联库也需在工作区内。"
+                        : android
+                          ? "外部应用会打开单文件副本。外置贴图或关联库请通过 Studio 插件连同模型一起传输，修改后取回工程。"
+                          : "在本机 Blender 中查看和编辑此工程。"}
+                    </p>
+                    {background && (
+                      <MobileBlender key={selected.path} state={state} actions={actions} file={selected} />
+                    )}
                     <div className="bs-actions">
                       <button
-                        className="bs-btn bs-black"
+                        className={background ? "bs-link" : "bs-btn bs-black"}
                         onClick={() => void actions.openTool("blender", selected.path)}
                       >
-                        在 Blender 中打开
+                        {android ? "在外部 Blender 中打开" : "在 Blender 中打开"}
                         <ArrowUpRight size={14} />
                       </button>
-                      {state.settings.mcp !== "off" &&
+                      {!android &&
+                        state.settings.mcp !== "off" &&
                         state.tools.some((t) => t.id === "blender" && t.ready) && (
                           <button
                             className="bs-btn"

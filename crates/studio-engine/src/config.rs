@@ -72,6 +72,8 @@ impl Provider {
 /// The host must supply a private directory outside the working tree as home.
 /// Only trusted Rust code should populate config/env or choose the executable.
 pub struct EngineConfig {
+    #[cfg(target_os = "android")]
+    pub android: Option<crate::AndroidRuntime>,
     pub executable: PathBuf,
     pub home: PathBuf,
     pub cwd: PathBuf,
@@ -94,6 +96,8 @@ impl EngineConfig {
         cwd: impl Into<PathBuf>,
     ) -> Self {
         Self {
+            #[cfg(target_os = "android")]
+            android: None,
             executable: executable.into(),
             home: home.into(),
             cwd: cwd.into(),
@@ -171,7 +175,14 @@ impl EngineConfig {
         {
             return Err("请选择独立于工作区和个人 Codex 配置的 Studio 目录".into());
         }
+        #[cfg(not(target_os = "android"))]
         let mut cmd = Command::new(&self.executable);
+        #[cfg(target_os = "android")]
+        let mut cmd = self
+            .android
+            .as_ref()
+            .ok_or("未安装安卓运行环境")?
+            .command(&cwd, "/opt/codex/bin/codex")?;
         cmd.arg("app-server")
             .args(["--listen", "stdio://"])
             .current_dir(&self.cwd)
@@ -179,6 +190,8 @@ impl EngineConfig {
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
         inherit_env(&mut cmd, &self.executable, self.env)?;
+        #[cfg(target_os = "android")]
+        self.android.as_ref().unwrap().environment(&mut cmd);
         cmd.env("CODEX_HOME", &self.home)
             .env("CODEX_SQLITE_HOME", &self.home);
         let mut config = self.config;

@@ -1,6 +1,6 @@
-# 0.1.0 · 当前实现及验收
+# 0.2.0 · 当前实现及验收
 
-该版本面向 Windows x64。应用对话通过 Codex App Server，预览使用本地 Rust 与 Three.js。无账号时可以使用工程、文件和成品检查功能。
+支持 Windows x64 和 Android 64 位。应用对话通过 Codex App Server，预览使用本地 Rust 与 Three.js。无账号时可以使用工程、文件和成品检查功能。Android 首次公开测试，支持关联手机目录以及在工作区中直接使用后台 Blender。详见[安卓使用说明](android.md)。
 
 ## 已实现的工作流
 
@@ -16,7 +16,8 @@
 
 ## 已完成的验证
 
-- Rust 主程序、模型桥、Codex 引擎及前端共 21 项自动化测试。三个 Rust 工程通过 Clippy 检查，前端通过 TypeScript 检查与生产构建。
+- Rust 主程序、模型桥、Codex 引擎及前端共 22 项自动化测试。前端通过 TypeScript 检查与生产构建。
+- MuMu Android 15 x86_64 已验证工作区关联与恢复、取消和重新复制、BEM 样包检查、资源切换、后台建模、保存与重启恢复。ARM64 手机和外部图形版 Blender 仍需真机验证。
 - 用真实 Codex 0.171.0 和隔离的本地模拟 Responses 服务，验证工作区读写、拒绝额外权限、MCP 凭据隔离、Skill 发现、流式事件、会话恢复和中断。核对过 17 个预装 Skill 均可发现。
 - 使用兼容 Responses 的测试服务，验证获取模型列表、简短流式请求、测试工具调用和内置图标识别。带真实回复的引擎测试只转发最小问答。没有把私人工作区或模型素材发送给测试服务。
 - 在无头浏览器中配合模拟桌面 IPC 检查布局、对话、设置、扩展管理与多工作区交互。另用真实 BEM 网格和纹理数据进行离屏 3D 渲染检查。
@@ -38,6 +39,6 @@
 
 ## 分发状态和后续
 
-通过 [GitHub Releases](https://github.com/Dr-hydra/BEM-Studio/releases) 提供本地编译的 Windows x64 安装版、便携版和对应源码。0.1.0 首批未签名的附件已更新为自签名版，功能和版本号不变。签名者为 `Better Endfield Next`，详见[代码签名](build.md#windows-代码签名)。未启用云端 CI。
+通过 [GitHub Releases](https://github.com/Dr-hydra/BEM-Studio/releases) 提供本地编译的 Windows x64 安装版、便携版和两个 Android 架构的完整版与轻量版。Windows 签名者为 `Better Endfield Next`，详见[代码签名](build.md#windows-代码签名)。Android 使用独立发布密钥。未启用云端 CI。
 
 应用内自动更新与回退、任意组合插件一键安装、完整 Blender 窗口嵌入和游戏内自动验收不在当前实现中。现有商店可管理推荐源及安装部分固定版本的 Skill。图生模型服务需要用户自行配置相应扩展与服务授权。

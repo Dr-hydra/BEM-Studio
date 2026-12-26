@@ -367,6 +367,12 @@ fn update(s: &Store, op: &str, arg: &Value) -> Result<()> {
         "marketAdd" => {
             let mut input = text(arg, "source").trim().to_owned();
             if input.is_empty() {
+                #[cfg(target_os = "android")]
+                let Some(folder) = crate::android::market_folder(s)?
+                else {
+                    return Ok(());
+                };
+                #[cfg(windows)]
                 let Some(folder) = rfd::FileDialog::new()
                     .set_title("选择含 marketplace.json 的目录")
                     .pick_folder()

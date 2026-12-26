@@ -1,3 +1,5 @@
+#[cfg(target_os = "android")]
+pub use crate::android::{explorer, pick_files, prompts};
 use crate::{
     err,
     store::{absolute, id, inside, Store},
@@ -10,11 +12,11 @@ use std::{
     collections::HashSet,
     fs,
     io::Write,
-    os::windows::process::CommandExt,
     path::{Path, PathBuf},
-    process::Command,
     time::UNIX_EPOCH,
 };
+#[cfg(windows)]
+use std::{os::windows::process::CommandExt, process::Command};
 
 fn entry(p: &Path, marks: &HashSet<String>) -> Result<Value> {
     let m = fs::metadata(p).map_err(err)?;
@@ -40,24 +42,26 @@ pub fn directories(s: &Store, op: &str, wid: &str, raw: &str) -> Result<Value> {
         .map_err(err)?
         .collect::<std::result::Result<HashSet<_>, _>>()
         .map_err(err)?;
-    match op {
-        "mark" => {
-            let name = p.to_string_lossy();
-            if marks.contains(name.as_ref()) {
-                db.execute(
-                    "DELETE FROM marks WHERE workspace=? AND path=?",
-                    params![wid, name],
-                )
-                .map_err(err)?;
-            } else {
-                db.execute(
-                    "INSERT OR IGNORE INTO marks VALUES(?,?)",
-                    params![wid, name],
-                )
-                .map_err(err)?;
-            }
-            Ok(json!(!marks.contains(name.as_ref())))
+    drop(query);
+    if op == "mark" {
+        let name = p.to_string_lossy();
+        if marks.contains(name.as_ref()) {
+            db.execute(
+                "DELETE FROM marks WHERE workspace=? AND path=?",
+                params![wid, name],
+            )
+            .map_err(err)?;
+        } else {
+            db.execute(
+                "INSERT OR IGNORE INTO marks VALUES(?,?)",
+                params![wid, name],
+            )
+            .map_err(err)?;
         }
+        return Ok(json!(!marks.contains(name.as_ref())));
+    }
+    drop(db);
+    match op {
         "stat" => entry(&p, &marks),
         "read" => {
             let ext = p
@@ -114,6 +118,7 @@ pub fn directories(s: &Store, op: &str, wid: &str, raw: &str) -> Result<Value> {
         _ => Err("未知文件操作".into()),
     }
 }
+#[cfg(windows)]
 pub fn pick_root(s: &Store, create: bool) -> Result<Value> {
     let path = if create {
         let Some(path) = rfd::FileDialog::new()
@@ -136,11 +141,12 @@ pub fn pick_root(s: &Store, create: bool) -> Result<Value> {
     };
     s.open(&path)
 }
-pub fn pick_files() -> Vec<PathBuf> {
-    rfd::FileDialog::new()
+#[cfg(windows)]
+pub fn pick_files(_: &Store, _: &str) -> Result<Vec<PathBuf>> {
+    Ok(rfd::FileDialog::new()
         .set_title("引用素材 · 工作区外文件会复制到素材目录")
         .pick_files()
-        .unwrap_or_default()
+        .unwrap_or_default())
 }
 pub fn attachments(
     s: &Store,
@@ -210,6 +216,7 @@ pub fn attachments(
     }
     Ok(json!(results))
 }
+#[cfg(windows)]
 pub fn explorer(path: &Path) -> Result<()> {
     let path = absolute(path)?;
     let mut cmd = Command::new("explorer.exe");
@@ -232,6 +239,9 @@ pub fn external(url: &str, login: bool) -> Result<()> {
     {
         return Err("仅支持使用可信的 HTTPS 链接".into());
     }
+    #[cfg(target_os = "android")]
+    crate::android::request("external", json!({"url":u.as_str()}))?;
+    #[cfg(windows)]
     Command::new("rundll32.exe")
         .args(["url.dll,FileProtocolHandler", u.as_str()])
         .creation_flags(0x08000000)
@@ -239,6 +249,7 @@ pub fn external(url: &str, login: bool) -> Result<()> {
         .map_err(err)?;
     Ok(())
 }
+#[cfg(windows)]
 pub fn prompts(op: &str, v: &Value) -> Result<Value> {
     let dialog = rfd::FileDialog::new().add_filter("BEM Studio 提示词", &["json"]);
     if op == "import" {

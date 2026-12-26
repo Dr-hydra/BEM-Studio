@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react"
+import { android } from "../mobile"
+import { WorkspaceLocation } from "./WorkspaceLocation"
 import {
   Archive,
   ArchiveRestore,
@@ -112,12 +114,17 @@ export function Sidebar({ state, actions }: ViewProps) {
         <button
           className="bs-btn bs-black bs-new-thread"
           disabled={state.busy}
-          onClick={() => (state.workspace ? actions.newThread() : void actions.openWorkspace(false))}
+          onClick={() => (state.workspace ? actions.newThread() : void actions.openWorkspace())}
         >
           <SquarePen size={17} />
           {state.workspace ? "新建对话" : "打开工作区"}
           <kbd>{state.workspace ? "Ctrl N" : "Ctrl O"}</kbd>
         </button>
+        {android && state.workspace && (
+          <div className="bs-workspace-direct">
+            <WorkspaceLocation state={state} actions={actions} work={state.workspace} />
+          </div>
+        )}
         <div className="bs-section-top">
           <div className="bs-work-title">
             <Label>WORKSPACES</Label>
@@ -144,11 +151,11 @@ export function Sidebar({ state, actions }: ViewProps) {
             <button
               onClick={() => {
                 setMenu("")
-                void actions.openWorkspace(false)
+                void actions.openWorkspace()
               }}
             >
               <FolderOpen />
-              打开已有文件夹
+              {android ? "打开工作区" : "打开已有文件夹"}
             </button>
             <button
               onClick={() => {
@@ -229,6 +236,7 @@ export function Sidebar({ state, actions }: ViewProps) {
               </div>
               {workOpts && (
                 <div className="bs-side-actions">
+                  {android && !selected && <WorkspaceLocation state={state} actions={actions} work={work} />}
                   <button
                     onClick={() => {
                       setMenu("")
@@ -236,7 +244,7 @@ export function Sidebar({ state, actions }: ViewProps) {
                     }}
                   >
                     <ArrowUpRight />
-                    在资源管理器中打开
+                    {android ? "导出工作区 ZIP" : "在资源管理器中打开"}
                   </button>
                   <button
                     disabled={state.busy}

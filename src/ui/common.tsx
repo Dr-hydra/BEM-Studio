@@ -12,6 +12,18 @@ import {
 import { ChevronDown, Check, LoaderCircle, X, type LucideIcon } from "lucide-react"
 import type { StudioProps, StudioState, Mode, Detail } from "../model"
 
+export function Line({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+  return (
+    <div className="bs-line">
+      <div>
+        <strong>{title}</strong>
+        {hint && <p>{hint}</p>}
+      </div>
+      {children}
+    </div>
+  )
+}
+
 export const modes: Record<Mode, string> = { auto: "全托管", collaborate: "协同制作", plan: "规划模式" }
 export const details: Record<Detail, string> = { compact: "精简", standard: "标准", verbose: "详细" }
 export const efforts = { default: "默认", low: "低", medium: "中", high: "高", xhigh: "极高" }

@@ -18,7 +18,7 @@ import { Busy, IconButton, baseName, Label } from "./common"
 import { Mark } from "./Artwork"
 
 function asPath(uri: string) {
-  const raw = uri.replace(/^file:\/\/+/i, "")
+  const raw = uri.replace(/^file:\/\//i, "").replace(/^\/([a-z]:)/i, "$1")
   try {
     return decodeURIComponent(raw)
   } catch {
@@ -28,7 +28,7 @@ function asPath(uri: string) {
 
 function openTarget(href: string, actions: StudioActions) {
   if (/^https?:\/\//i.test(href)) actions.external(href)
-  else if (/^(?:\/?[a-z]:[\\/]|file:\/\/\/|[^:/\\]+(?:[/\\]|$)|\.{1,2}[/\\])/i.test(href))
+  else if (/^(?:\/?[a-z]:[\\/]|file:\/\/\/|\/(?!\/)|[^:/\\]+(?:[/\\]|$)|\.{1,2}[/\\])/i.test(href))
     actions.showFile(asPath(href))
   else actions.notify("无法在这个工作区打开链接。", true)
 }

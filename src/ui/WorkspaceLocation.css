@@ -1,0 +1,109 @@
+.bs-mobile .bs-workspace-picker {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 0 20px;
+  gap: 13px;
+  font-size: 14px;
+}
+.bs-mobile .bs-workspace-direct > button {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  min-height: 42px;
+  width: 100%;
+  gap: 10px;
+  padding-inline: 12px;
+  margin-top: 5px;
+  border: 1px solid var(--line);
+}
+.bs-mobile .bs-workspace-direct > button svg {
+  width: 17px;
+  height: 17px;
+}
+.bs-mobile .bs-workspace-picker p {
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.bs-mobile .bs-workspace-picker [role="alert"] {
+  color: var(--danger);
+}
+.bs-mobile .bs-workspace-picker label {
+  font-weight: 600;
+}
+.bs-mobile .bs-workspace-picker input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px;
+  font-weight: 400;
+  font-size: 16px;
+}
+.bs-mobile .bs-workspace-picker > .bs-btn {
+  flex: none;
+  min-height: 45px;
+}
+.bs-mobile .bs-workspace-path {
+  display: grid;
+  gap: 4px;
+}
+.bs-mobile .bs-workspace-path span {
+  color: var(--dim);
+  font-size: 13px;
+  user-select: text;
+}
+.bs-mobile .bs-workspace-links,
+.bs-mobile .bs-workspace-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+}
+.bs-mobile .bs-workspace-picker .bs-link {
+  min-height: 36px;
+}
+.bs-mobile .bs-workspace-library {
+  max-height: 31vh;
+  overflow-y: auto;
+  margin-top: 6px;
+}
+.bs-mobile .bs-workspace-library button,
+.bs-mobile .bs-workspace-recent button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 10px;
+  min-height: 42px;
+  padding: 8px 3px;
+  width: 100%;
+  border-top: 1px solid var(--line);
+}
+.bs-mobile .bs-workspace-library span,
+.bs-mobile .bs-workspace-recent span {
+  min-width: 0;
+  flex: 1;
+}
+.bs-mobile .bs-workspace-library small {
+  display: block;
+  color: var(--dim);
+  font-size: 12px;
+}
+.bs-mobile .bs-workspace-recent {
+  margin-top: 18px;
+}
+.bs-mobile .bs-workspace-recent strong {
+  display: block;
+  color: var(--dim);
+  margin-bottom: 5px;
+  font-size: 12px;
+}
+.bs-mobile .bs-workspace-library button:active,
+.bs-mobile .bs-workspace-recent button:active {
+  background: var(--chip);
+}
+@media (min-width: 920px) {
+  .bs-mobile .bs-workspace-picker {
+    padding-inline: 22px;
+  }
+}

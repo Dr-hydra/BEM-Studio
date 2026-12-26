@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core"
+import { android } from "../mobile"
 import {
   Box3,
   Group,
@@ -157,12 +158,36 @@ export class Stage {
     return async (index, texture) => {
       if (version !== this.revision) throw new Error("预览已更新")
       if (!Number.isSafeInteger(index) || index < 0) throw new Error("数据块索引无效")
-      const response = await invoke<ArrayBuffer | number[]>("bem_payload", {
+      const request = {
         path: this.path,
         stamp: this.opened.stamp,
         index,
         texture: texture ?? null,
-      })
+      }
+      if (android) {
+        const key = crypto.randomUUID()
+        const next = (offset: number) =>
+          invoke<ArrayBuffer | number[]>("bem_payload", { ...request, chunk: [key, offset] })
+        let output: Uint8Array<ArrayBuffer> | undefined
+        let offset = 0
+        try {
+          do {
+            const packet = new Uint8Array(await next(offset))
+            if (version !== this.revision) throw new Error("预览已更新")
+            const total = new DataView(packet.buffer).getUint32(0, true)
+            if (!output) output = new Uint8Array(total)
+            if (total !== output.length || (packet.length <= 4 && total > 0))
+              throw new Error("数据块传输不完整")
+            output.set(packet.subarray(4), offset)
+            offset += packet.length - 4
+          } while (offset < output.length)
+          return output.buffer
+        } catch (error) {
+          void next(-1).catch(() => {})
+          throw error
+        }
+      }
+      const response = await invoke<ArrayBuffer | number[]>("bem_payload", request)
       if (version !== this.revision) throw new Error("预览已更新")
       return response instanceof ArrayBuffer ? response : new Uint8Array(response).buffer
     }
@@ -274,7 +299,8 @@ export class Stage {
         this.report({ loaded: this.textures.size, errors: [...issues] })
       }
     }
-    await Promise.all([worker(), worker()])
+    if (android) await worker()
+    else await Promise.all([worker(), worker()])
     if (this.revision === version) this.report({ phase: "ready" })
   }
 

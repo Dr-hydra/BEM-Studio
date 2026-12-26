@@ -18,6 +18,8 @@ import {
 } from "lucide-react"
 import { version } from "../../package.json"
 import { Mark } from "./Artwork"
+import { android } from "../mobile"
+import { MobileEnvironment } from "./MobileEnvironment"
 import type { Prompts, StudioProps } from "../model"
 import {
   Busy,
@@ -26,6 +28,7 @@ import {
   efforts,
   IconButton,
   Label,
+  Line,
   modes,
   sectionNames,
   Select,
@@ -53,18 +56,6 @@ const roleLabels = {
   extract: ["经验提取", "从符合条件的历史对话中提取经验。"],
   consolidate: ["经验整合", "整理和更新跨工作区经验。"],
 } as const
-function Line({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
-  return (
-    <div className="bs-line">
-      <div>
-        <strong>{title}</strong>
-        {hint && <p>{hint}</p>}
-      </div>
-      {children}
-    </div>
-  )
-}
-
 function ModelSettings({ state, actions }: StudioProps) {
   const s = state.settings
   const options = Object.fromEntries([
@@ -104,7 +95,11 @@ function ModelSettings({ state, actions }: StudioProps) {
         </Line>
         <Line
           title="新对话默认审批"
-          hint="默认按需审批。自动审批可能产生额外的模型请求和费用。规划模式只读，完全访问仅能在当前对话中开启。"
+          hint={
+            android
+              ? "按需或自动审批使用工程工具。通用命令仅在本次对话确认完全访问后启用。自动审批可能产生额外费用。"
+              : "默认按需审批。自动审批可能产生额外的模型请求和费用。规划模式只读，完全访问仅能在当前对话中开启。"
+          }
         >
           <Select
             label="新对话默认审批"
@@ -520,7 +515,7 @@ function MemorySettings({ state, actions }: StudioProps) {
           <strong>本机经验摘要</strong>
           <button className="bs-link" onClick={actions.revealMemory}>
             <FolderOpen size={15} />
-            查看目录
+            {android ? "导出经验 ZIP" : "查看目录"}
           </button>
         </div>
         <pre className="bs-memory-summary">
@@ -573,7 +568,9 @@ function About({ actions }: StudioProps) {
         <Mark size={58} />
         <div>
           <strong>BEM STUDIO</strong>
-          <p>Windows x64 / {version}</p>
+          <p>
+            {android ? "Android 64 位" : "Windows x64"} / {version}
+          </p>
         </div>
       </div>
       <section className="bs-settings-group">
@@ -605,7 +602,7 @@ function About({ actions }: StudioProps) {
 const pages: Record<Section, (props: ViewProps) => ReactNode> = {
   account: Accounts,
   model: ModelSettings,
-  tools: Environment,
+  tools: android ? MobileEnvironment : Environment,
   prompts: PromptEditor,
   memory: MemorySettings,
   extensions: Extensions,

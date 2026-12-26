@@ -1,4 +1,5 @@
 import { emptyState, defaults } from "./defaults"
+import { android } from "./mobile"
 import { approval, eventRow, merge, usageFrom, type Event } from "./events"
 import type {
   Account,
@@ -532,9 +533,14 @@ export function buildController(bridge: Bridge, desktop = true) {
     openWorkspace: (create = false) =>
       safe(async () => {
         if (!idle()) return
+        if (android) {
+          set({ workspacePicker: create ? "create" : "open" })
+          return
+        }
         const v = await call<{ id: string } | null>("open", { create })
         if (v) await select(v.id)
       }),
+    closeWorkspacePicker: () => set({ workspacePicker: undefined }),
     selectWorkspace: (id) => schedule(() => select(id)),
     forgetWorkspace: (id) =>
       safe(async () => {
@@ -635,10 +641,13 @@ export function buildController(bridge: Bridge, desktop = true) {
     selectFile: (entry) => schedule(() => openFile(entry)),
     showFile: (path) =>
       schedule(async () => {
-        const raw = path.replace(/^file:\/\/\//, "").replace(/^\/([A-Z]:)/i, "$1")
+        const raw = path.replace(/^file:\/\//, "").replace(/^\/([A-Z]:)/i, "$1")
         const file = await call<Entry>("stat", { path: raw })
         if (!file.dir) {
-          const parent = file.path.substring(0, file.path.lastIndexOf("\\"))
+          const parent = file.path.substring(
+            0,
+            Math.max(file.path.lastIndexOf("\\"), file.path.lastIndexOf("/")),
+          )
           if (parent !== state.directory) await browse(parent)
         }
         await openFile(file)

@@ -2,6 +2,8 @@
 #![forbid(unsafe_code)]
 
 mod cli;
+#[cfg(target_os = "android")]
+pub use cli::run_prepared;
 pub use cli::{inspect, locate, validate};
 
 mod native;
@@ -94,7 +96,7 @@ fn load(path: &Path, resources: Option<&Path>, platform: &str) -> Result<Value, 
     result["manifest"] = pkg.manifest;
     let mut snapshots = SNAPSHOTS.lock().map_err(msg)?;
     snapshots.push_front(entry);
-    snapshots.truncate(12);
+    snapshots.truncate(if cfg!(target_os = "android") { 2 } else { 12 });
     Ok(result)
 }
 

@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react"
 import type { StudioProps } from "../model"
+import { android, mobile } from "../mobile"
 import {
   Busy,
   Confirm,
@@ -26,6 +27,7 @@ import {
 } from "./common"
 import { Mark } from "./Artwork"
 import { Welcome } from "./Welcome"
+import { WorkspacePicker } from "./WorkspaceLocation"
 import { Sidebar } from "./Sidebar"
 import { Conversation } from "./Conversation"
 import { FilePanel } from "./FilePanel"
@@ -90,7 +92,7 @@ export function Studio({ state, actions }: StudioProps) {
     if (dirty.current.size) confirmPage(page)
     else selectPage(page)
   }
-  const [expanded, setExpanded] = useState(() => localStorage.getItem("bem:sidebar") !== "0")
+  const [expanded, setExpanded] = useState(() => !android && localStorage.getItem("bem:sidebar") !== "0")
   const [requested, setRequested] = useState(() => Number(localStorage.getItem("bem:file-width")) || 400)
   const [viewport, setViewport] = useState(window.innerWidth)
   const [ignoredToast, ignoreToast] = useState<StudioProps["state"]["toast"]>()
@@ -105,13 +107,55 @@ export function Studio({ state, actions }: StudioProps) {
   )
   const fileWidth = widthWithin(requested, maxPanel)
   const props = { state, actions, navigate }
+  const narrow = android && viewport < 920
+  const sidebarProps = narrow
+    ? {
+        ...props,
+        actions: {
+          ...actions,
+          newThread: () => {
+            setExpanded(false)
+            return actions.newThread()
+          },
+          selectThread: (id: string) => {
+            setExpanded(false)
+            return actions.selectThread(id)
+          },
+          selectWorkspace: (id: string) => {
+            setExpanded(false)
+            return actions.selectWorkspace(id)
+          },
+        },
+      }
+    : props
+  useEffect(() => {
+    if (narrow) setExpanded(false)
+  }, [narrow, state.workspace?.id, state.thread?.id])
+  useEffect(() => {
+    if (state.panel && narrow) setExpanded(false)
+  }, [narrow, state.panel])
+  useEffect(() => {
+    if (!android) return
+    function back() {
+      const dialog = document.querySelector("dialog[open]")
+      if (dialog) dialog.dispatchEvent(new Event("cancel", { cancelable: true }))
+      else if (document.querySelector('.bs-popup [aria-expanded="true"]')) {
+        document.querySelector<HTMLButtonElement>('.bs-popup [aria-expanded="true"]')?.click()
+      } else if (section) navigate(null)
+      else if (showPanel) actions.panel(false)
+      else if (expanded) setExpanded(false)
+      else void mobile("background")
+    }
+    window.addEventListener("bem-back", back)
+    return () => window.removeEventListener("bem-back", back)
+  })
   useEffect(() => {
     const onResize = () => setViewport(window.innerWidth)
     window.addEventListener("resize", onResize)
     return () => window.removeEventListener("resize", onResize)
   }, [])
   useEffect(() => {
-    localStorage.setItem("bem:sidebar", expanded ? "1" : "0")
+    if (!android) localStorage.setItem("bem:sidebar", expanded ? "1" : "0")
   }, [expanded])
   useEffect(() => {
     localStorage.setItem("bem:file-width", String(requested))
@@ -147,7 +191,7 @@ export function Studio({ state, actions }: StudioProps) {
   const sizes: WidthStyle = { "--sidebar": `${navWidth}px`, "--panel-width": `${fileWidth}px` }
   const path = state.workspace?.path || ""
   return (
-    <div className="bs-app" style={sizes}>
+    <div className={android ? "bs-app bs-mobile" : "bs-app"} style={sizes}>
       <header className="bs-title">
         <div className="bs-product">
           <Mark size={28} />
@@ -177,7 +221,7 @@ export function Studio({ state, actions }: StudioProps) {
                 <>
                   <button
                     className="bs-title-button bs-where"
-                    onClick={() => actions.reveal(path)}
+                    onClick={() => (android ? actions.panel(!showPanel) : actions.reveal(path))}
                     title={path}
                   >
                     <FolderOpen />
@@ -236,26 +280,43 @@ export function Studio({ state, actions }: StudioProps) {
       {!state.ready ? (
         <main className="bs-splash">
           <Mark size={46} />
-          <Busy>正在载入工作区</Busy>
+          <Busy>{android ? "正在准备手机工具与工作区…" : "正在载入工作区"}</Busy>
         </main>
       ) : (
         <>
           <div className="bs-workbench" hidden={Boolean(section)}>
-            {sidebar && <Sidebar {...props} />}
+            {sidebar && narrow && (
+              <button
+                className="bs-drawer-shade"
+                aria-label="关闭工作区列表"
+                onClick={() => setExpanded(false)}
+              />
+            )}
+            {sidebar && <Sidebar {...sidebarProps} />}
             <main className="bs-center">
               {hasWork ? <Conversation {...props} /> : <Welcome {...props} />}
             </main>
             {state.panel && hasWork && (
               <>
-                <ResizePanel
-                  width={fileWidth}
-                  max={maxPanel}
-                  onResize={(x) => setRequested(widthWithin(x, maxPanel))}
-                />
+                {!narrow && (
+                  <ResizePanel
+                    width={fileWidth}
+                    max={maxPanel}
+                    onResize={(x) => setRequested(widthWithin(x, maxPanel))}
+                  />
+                )}
                 <FilePanel {...props} />
               </>
             )}
           </div>
+          {state.workspacePicker && (
+            <WorkspacePicker
+              state={state}
+              actions={actions}
+              initial={{ kind: state.workspacePicker }}
+              close={actions.closeWorkspacePicker}
+            />
+          )}
           {section && (
             <Unsaved.Provider value={dirty.current}>
               <Preferences {...props} section={section} />

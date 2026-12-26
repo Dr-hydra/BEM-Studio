@@ -2,6 +2,11 @@ import { defineConfig } from "vite"
 import react from "@vitejs/plugin-react"
 
 export default defineConfig({
+  define: {
+    __STUDIO_ANDROID__: JSON.stringify(
+      process.env.VITE_STUDIO_ANDROID === "1" || process.env.TAURI_ENV_PLATFORM === "android",
+    ),
+  },
   plugins: [react()],
   clearScreen: false,
   server: {

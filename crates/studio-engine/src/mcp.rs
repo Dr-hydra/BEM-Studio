@@ -84,7 +84,16 @@ pub(crate) fn configure(
             if !args.is_null() {
                 child_args.extend(args.as_array().ok_or("MCP 参数应为数组")?.iter().cloned());
             }
-            server["command"] = json!(env::current_exe().map_err(|e| e.to_string())?);
+            #[cfg(not(target_os = "android"))]
+            {
+                server["command"] = json!(env::current_exe().map_err(|e| e.to_string())?);
+            }
+            #[cfg(target_os = "android")]
+            {
+                // On Android the app process is ART, not a standalone executable.
+                server["command"] = json!("/usr/bin/python3");
+                child_args[0] = json!("/opt/studio/mcp_env.py");
+            }
             server["args"] = json!(child_args);
             if server["env_vars"].is_null() {
                 server["env_vars"] = json!([]);

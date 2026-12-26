@@ -11,6 +11,11 @@ artifacts/
 .env*
 !.env.example
 *.local
+*.keystore
+*.jks
+*.p12
+*.dpapi
+*.pfx
 *.db-shm
 *.db-wal
 __pycache__/

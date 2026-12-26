@@ -1,0 +1,474 @@
+/* A phone opens files and conversations as separate surfaces. Tablets retain
+   the same split workbench as desktop when all three panes actually fit. */
+.bs-mobile {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+.bs-mobile :is(button, select, summary) {
+  touch-action: manipulation;
+}
+.bs-mobile button:not(:disabled):active {
+  opacity: 0.78;
+}
+.bs-mobile .bs-phone-connect {
+  display: grid;
+  gap: 14px;
+  margin: 17px 0;
+  font-size: 13px;
+  line-height: 1.72;
+}
+.bs-mobile .bs-phone-connect p {
+  color: var(--dim);
+}
+.bs-mobile .bs-phone-connect label {
+  font-weight: 650;
+  margin-bottom: -9px;
+}
+.bs-mobile .bs-pair-row {
+  display: flex;
+  gap: 9px;
+  align-items: stretch;
+}
+.bs-mobile .bs-pair-row input {
+  flex: 1;
+  font-size: 14px;
+  padding: 9px 10px;
+}
+.bs-mobile .bs-inline-note strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.bs-mobile .bs-phone-connect .bs-mobile-error,
+.bs-mobile .bs-mobile-error {
+  color: var(--danger);
+  overflow-wrap: anywhere;
+}
+.bs-mobile .bs-thread-row > .bs-row-more {
+  opacity: 1;
+  pointer-events: auto;
+  width: 36px;
+  height: 36px;
+}
+.bs-mobile .bs-thread-row .bs-thread {
+  padding-right: 46px;
+  min-height: 44px;
+}
+.bs-mobile .bs-thread-row time,
+.bs-mobile kbd {
+  display: none;
+}
+.bs-mobile .bs-side-actions button {
+  min-height: 42px;
+}
+.bs-mobile .bs-file-row .bs-file-row-tools {
+  position: static;
+  visibility: visible;
+}
+.bs-mobile .bs-file-row .bs-file-open {
+  flex: 1;
+  padding: 0 6px;
+  min-height: 48px;
+}
+.bs-mobile .bs-file-row .bs-icon {
+  width: 36px;
+  height: 40px;
+}
+.bs-mobile .bs-file-row .bs-file-open small {
+  visibility: visible;
+}
+.bs-mobile .bs-file-row-tools svg.lucide {
+  width: 17px;
+}
+.bs-mobile .bs-file-panel .bs-file-bar,
+.bs-mobile .bs-file-panel .bs-directory {
+  padding-inline: 10px;
+}
+.bs-mobile .bs-file-tabs {
+  padding: 0 10px;
+}
+.bs-mobile .bs-file-tabs button {
+  min-height: 40px;
+}
+.bs-mobile .bs-starters {
+  gap: 7px;
+}
+.bs-mobile .bs-starter {
+  min-height: 38px;
+}
+.bs-mobile .bs-btn {
+  min-height: 40px;
+}
+.bs-mobile .bs-settings-main {
+  overscroll-behavior-y: contain;
+}
+.bs-mobile .bs-menu-option {
+  min-height: 42px;
+}
+.bs-mobile .bp-root .bp-view canvas {
+  touch-action: none;
+}
+.bs-mobile .bp-root .bp-icons button,
+.bs-mobile .bp-root .bp-views button {
+  width: 34px;
+  height: 36px;
+}
+.bs-mobile .bp-root .bp-hud {
+  padding: 0 8px;
+  overflow-x: auto;
+}
+.bs-mobile .bp-root .bp-switch button {
+  height: 32px;
+}
+@media (max-width: 919px) {
+  .bs-mobile .bs-title {
+    height: 52px;
+    padding-inline: 9px;
+    gap: 6px;
+  }
+  .bs-mobile .bs-headpath {
+    border: 0;
+    flex: 1;
+    gap: 0;
+    padding: 0;
+  }
+  .bs-mobile .bs-headtools {
+    gap: 0;
+  }
+  .bs-mobile .bs-product {
+    padding-inline: 4px;
+  }
+  .bs-mobile .bs-product:has(+ .bs-headpath) span {
+    display: none;
+  }
+  .bs-mobile .bs-headpath > svg,
+  .bs-mobile .bs-headpath strong {
+    display: none;
+  }
+  .bs-mobile .bs-headtools span,
+  .bs-mobile .bs-headtools .bs-service {
+    display: none;
+  }
+  .bs-mobile .bs-title-button,
+  .bs-mobile .bs-icon {
+    min-width: 37px;
+    min-height: 38px;
+    padding-inline: 7px;
+    justify-content: center;
+  }
+  .bs-mobile .bs-title .bs-icon,
+  .bs-mobile .bs-headtools .bs-title-button {
+    min-width: 40px;
+    height: 40px;
+  }
+  .bs-mobile .bs-title-button svg {
+    width: 19px;
+    height: 19px;
+  }
+  .bs-mobile .bs-title .bs-where {
+    max-width: none;
+    flex: 1;
+    justify-content: flex-start;
+  }
+  .bs-mobile .bs-workbench {
+    position: relative;
+  }
+  .bs-mobile .bs-sidebar {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: min(332px, 88vw);
+    z-index: 15;
+    box-shadow: 6px 0 25px #0002;
+  }
+  .bs-mobile .bs-drawer-shade {
+    position: absolute;
+    inset: 0;
+    z-index: 14;
+    background: #10120f5c;
+  }
+  .bs-mobile .bs-file-panel {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    z-index: 12;
+  }
+  .bs-mobile .bs-workbench:has(.bs-file-panel) .bs-center {
+    visibility: hidden;
+  }
+  .bs-mobile .bs-toast {
+    left: 10px;
+    right: 10px;
+    max-width: none;
+    padding: 6px 5px 6px 12px;
+  }
+  .bs-mobile .bs-toast > span {
+    flex: 1;
+  }
+  .bs-mobile .bs-preferences {
+    flex-direction: column;
+  }
+  .bs-mobile .bs-settings-nav {
+    flex: none;
+    width: 100%;
+    flex-direction: row;
+    padding: 7px 10px;
+    gap: 3px;
+    border: none;
+    border-bottom: 1px solid var(--line);
+    scrollbar-width: none;
+  }
+  .bs-mobile .bs-settings-brand {
+    display: none;
+  }
+  .bs-mobile .bs-settings-nav > button {
+    min-height: 38px;
+    padding: 8px 13px;
+    margin: 0;
+    gap: 7px;
+  }
+  .bs-mobile .bs-settings-main {
+    padding: 19px clamp(15px, 4.8vw, 35px) 40px;
+  }
+  .bs-mobile .bs-settings-heading {
+    padding-bottom: 19px;
+  }
+  .bs-mobile .bs-settings-heading h1 {
+    font-size: 24px;
+    margin-top: 2px;
+  }
+  .bs-mobile .bs-settings-group {
+    margin-bottom: 24px;
+  }
+  .bs-mobile .bs-modal {
+    width: min(94vw, 590px);
+    max-height: 92dvh;
+    padding-inline: 16px;
+  }
+  .bs-mobile .bs-modal .bs-modal-heading,
+  .bs-mobile .bs-modal .bs-modal-foot {
+    padding-inline: 0;
+  }
+  .bs-mobile .bs-modal-heading h2 {
+    font-size: 18px;
+  }
+}
+@media (max-width: 600px) {
+  .bs-mobile .bs-home-content {
+    padding-block: 14px 32px;
+    width: calc(100% - 40px);
+  }
+  .bs-mobile .bs-hero .bs-assembly {
+    max-height: min(24vh, 186px);
+  }
+  .bs-mobile .bs-hero .bs-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .bs-mobile .bs-hero .bs-btn {
+    padding-inline: 6px;
+    justify-content: center;
+  }
+  .bs-mobile .bs-hero h2 {
+    font-size: 21px;
+  }
+  .bs-mobile .bs-hero p {
+    line-height: 1.62;
+  }
+  .bs-mobile .bs-chat {
+    --chat-padding: 12px;
+  }
+  .bs-mobile .bs-chat.fresh {
+    padding-block: 20px 30px;
+  }
+  .bs-mobile .bs-new-intro {
+    padding: 0 6px 20px;
+  }
+  .bs-mobile .bs-compose {
+    padding: 10px 5px 5px;
+  }
+  .bs-mobile .bs-compose textarea {
+    min-height: 48px;
+    font-size: 16px;
+    padding: 0 8px;
+    margin-bottom: 2px;
+  }
+  .bs-mobile .fresh .bs-compose textarea {
+    min-height: 86px;
+  }
+  .bs-mobile .bs-compose-tools .bs-icon {
+    min-width: 32px;
+    width: 35px;
+  }
+  .bs-mobile .bs-compose-tools .bs-separator,
+  .bs-mobile .bs-compose-footer .bs-separator {
+    display: none;
+  }
+  .bs-mobile .bs-compose-tools .bs-compose-mode select {
+    font-size: 13px;
+  }
+  .bs-mobile .bs-compose-dock {
+    padding-bottom: 4px;
+  }
+  .bs-mobile .bs-compose-footer {
+    gap: 1px;
+    padding-top: 3px;
+  }
+  .bs-mobile .bs-compose-footer .bs-popup:has(.bs-model-button) {
+    flex: 1;
+    min-width: 0;
+  }
+  .bs-mobile .bs-compose-footer .bs-access-button {
+    min-height: 38px;
+    gap: 3px;
+    padding-inline: 4px;
+  }
+  .bs-mobile .bs-usage-trigger {
+    min-height: 36px;
+    padding-inline: 4px;
+  }
+  .bs-mobile .bs-popup-body {
+    max-height: 46dvh;
+    max-width: calc(100vw - 28px);
+  }
+  .bs-mobile .bs-compose-footer .bs-access-menu {
+    max-width: 100%;
+  }
+  .bs-mobile .bs-starters {
+    justify-content: flex-start;
+  }
+  .bs-mobile .bs-approval {
+    max-height: 34dvh;
+  }
+  .bs-mobile .bs-line,
+  .bs-mobile .bs-form-foot {
+    gap: 10px;
+  }
+  .bs-mobile .bs-line > .bs-btn {
+    flex-shrink: 0;
+  }
+  .bs-mobile .bs-provider-grid {
+    grid-template-columns: 1fr;
+  }
+  .bs-mobile .bs-provider,
+  .bs-mobile .bs-library-tools,
+  .bs-mobile .bs-settings-group .bs-section-top,
+  .bs-mobile .bs-setting-action,
+  .bs-mobile .bs-plain-line,
+  .bs-mobile .bs-provider-body .bs-section-top,
+  .bs-mobile .bs-mcp-select,
+  .bs-mobile .bs-form-foot {
+    flex-wrap: wrap;
+    gap: 9px;
+  }
+  .bs-mobile .bs-library-tools .bs-search,
+  .bs-mobile .bs-mcp-select > div:first-child,
+  .bs-mobile .bs-provider > div:first-of-type {
+    flex: 1 1 100%;
+  }
+  .bs-mobile .bs-extension {
+    gap: 8px;
+    padding-inline: 0;
+  }
+  .bs-mobile .bs-extension-info {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .bs-mobile .bs-extension .bs-index {
+    display: none;
+  }
+  .bs-mobile .bs-settings-group .bs-tabs {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .bs-mobile .bs-tabs > button {
+    flex: none;
+  }
+  .bs-mobile .bs-file-bar {
+    gap: 0;
+  }
+  .bs-mobile .bs-file-tabs {
+    gap: 3px;
+  }
+}
+@media (max-width: 375px) {
+  .bs-mobile .bs-title .bs-where > svg,
+  .bs-mobile .bs-title .bs-product:has(+ .bs-headpath),
+  .bs-mobile .bs-compose-footer .bs-access-button > svg:last-child {
+    display: none;
+  }
+  .bs-mobile .bs-compose-tools .bs-icon {
+    min-width: 29px;
+    width: 31px;
+  }
+}
+@media (max-height: 480px) {
+  .bs-mobile .bs-title {
+    height: 43px;
+  }
+  .bs-mobile .bs-chat.fresh .bs-starters,
+  .bs-mobile .bs-hero .bs-assembly {
+    display: none;
+  }
+  .bs-mobile .bs-chat.fresh {
+    padding-block: 10px;
+  }
+  .bs-mobile .bs-new-intro {
+    padding-bottom: 12px;
+  }
+  .bs-mobile .bs-new-label {
+    display: none;
+  }
+  .bs-mobile .bp-root {
+    min-height: 230px;
+  }
+  .bs-mobile .bs-file-preview {
+    overflow: auto;
+  }
+  .bs-mobile .bs-compose textarea,
+  .bs-mobile .fresh .bs-compose textarea {
+    min-height: 35px;
+  }
+}
+.bs-scene-entry {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  background: var(--paper);
+  padding: 11px 12px;
+  margin: 8px 12px;
+  border-left: 3px solid var(--accent);
+  min-height: 44px;
+  text-align: left;
+  font-size: 13px;
+}
+.bs-scene-entry span {
+  margin-left: auto;
+  font-size: 12px;
+}
+.bs-scene,
+.bs-scene label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  font-size: 13px;
+}
+.bs-scene label {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  gap: 6px;
+}
+.bs-scene input {
+  min-width: 0;
+  width: 100%;
+}
+.bs-scene .bs-btn span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.bs-scene img {
+  width: 100%;
+  max-height: 36vh;
+  object-fit: contain;
+  margin-top: 8px;
+}
